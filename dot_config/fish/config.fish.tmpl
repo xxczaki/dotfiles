@@ -17,3 +17,6 @@ mise activate fish --shims | source
 
 # Aliases
 alias cat='bat --paging=never'
+
+# Apply the nix-darwin config (sudo doesn't search Nix paths, hence the full path)
+abbr -a rebuild 'sudo /run/current-system/sw/bin/darwin-rebuild switch --flake ~/.local/share/chezmoi#mac'
