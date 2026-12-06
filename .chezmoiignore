@@ -20,6 +20,7 @@ completion-for-pnpm.sh
 .zshrc
 {{- end }}
 
-{{- if not (lookPath "npm") -}}
+
+{{- if not (lookPath "npm") }}
 .config/npm
-{{ end }}
+{{- end }}

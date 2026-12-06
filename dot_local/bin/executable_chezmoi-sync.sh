@@ -9,6 +9,8 @@
 set -uo pipefail
 
 CHEZMOI=/opt/homebrew/bin/chezmoi
+# launchd gives a bare PATH; templates use lookPath, so match an interactive shell.
+export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
 log() { echo "$(date '+%F %T') $*"; }
 notify() { osascript -e "display notification \"$1\" with title \"chezmoi sync\"" >/dev/null 2>&1 || true; }
 
