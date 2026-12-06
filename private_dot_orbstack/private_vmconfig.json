@@ -1,0 +1,5 @@
+{
+	"docker.expose_ports_to_lan": false,
+	"machines.expose_ports_to_lan": false,
+	"network.https": false
+}
