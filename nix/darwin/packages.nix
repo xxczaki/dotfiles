@@ -22,7 +22,6 @@
     hyperfine
     imagemagick
     jq
-    kor
     kubeseal
     kubernetes-helm
     mise

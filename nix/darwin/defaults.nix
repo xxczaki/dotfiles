@@ -1,9 +1,4 @@
-# macOS preferences, ported from the old run_onchange_darwin-macos-settings.sh.
-# Left out on purpose because the MDM profile owns them: sleep and display sleep
-# timers, screen lock password, firewall, software updates.
-# Also left out: TextEdit and QuickTime settings. Those apps are sandboxed and
-# macOS blocks writing into their containers without Full Disk Access, which
-# isn't worth granting for this. Set them once by hand in each app.
+# macOS preferences, based on Mathias Bynens' .macos (https://mths.be/macos)
 { ... }:
 {
   system.startup.chime = false;

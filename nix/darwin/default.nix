@@ -37,7 +37,7 @@
 
   time.timeZone = "Europe/Berlin";
 
-  # Touch ID for sudo (written to /etc/pam.d/sudo_local, survives macOS updates)
+  # Touch ID for sudo
   security.pam.services.sudo_local.touchIdAuth = true;
 
   # Don't change unless the nix-darwin changelog says to.

@@ -13,7 +13,7 @@ sudo darwin-rebuild switch
 It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config maintains) and builds the configuration named after the Mac's `LocalHostName`.
 
 - `nix/darwin/default.nix`: Nix itself, Touch ID sudo, hostname.
-- `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose (_listed in the file_).
+- `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose.
 - `nix/darwin/packages.nix`: CLI tools from nixpkgs.
 - `nix/darwin/defaults.nix`: macOS settings.
 - `nix/darwin/home.nix` + `home/`: dotfiles and background jobs.

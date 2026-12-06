@@ -36,17 +36,13 @@
       "watchman"
     ];
 
-    # Not listed on purpose: the work MDM installs and auto-updates these, so brew
-    # must not own them (it can't upgrade root-owned copies, and cleanup would delete them).
-    # If this Mac stops being managed, add them back here:
-    #   1password, chatgpt, claude, google-chrome, notion, postman, raycast, slack, tableplus
-    # Also MDM-provided (never were in this list): cursor, figma, grammarly, loom, rectangle
+    # Apps the work MDM installs and updates aren't listed: brew can't upgrade
+    # its root-owned copies, and cleanup would delete them.
     casks = [
       "1password-cli"
       "android-studio"
       "cleanshot"
       "discord"
-      "firefox"
       "gcloud-cli"
       "ghostty"
       "orbstack"

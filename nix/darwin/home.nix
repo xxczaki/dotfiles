@@ -1,4 +1,4 @@
-# Dotfiles and the oom-guard background job. Files live in ../../home.
+# Dotfiles and background jobs. Files live in ../../home.
 {
   config,
   lib,
@@ -32,9 +32,7 @@ in
     ".config/fish/config.fish" = link ".config/fish/config.fish";
     ".config/git/ignore" = link ".config/git/ignore";
     ".config/mise/config.toml" = link ".config/mise/config.toml";
-    # Minimum release age (supply-chain hardening), same policy as kombo's
-    # scripts/harden-package-managers.bash. Its postinstall can't edit this
-    # read-only link and says so; harmless while the values match.
+    # Minimum release age for packages (supply-chain hardening)
     ".config/uv/uv.toml" = link ".config/uv/uv.toml";
     ".default-npm-packages" = link ".default-npm-packages";
     ".gitconfig" = link ".gitconfig";
