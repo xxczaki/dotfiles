@@ -10,7 +10,6 @@ packages:
     - 'bat'
   darwin:
     taps:
-    - 'dopplerhq/cli'
     - 'hashicorp/tap'
     - 'norwoodj/tap'
     brews:
@@ -22,7 +21,7 @@ packages:
     - 'chezmoi'
     - 'cilium-cli'
     - 'cocoapods'
-    - 'dopplerhq/cli/doppler'
+    - 'doppler'
     - 'ffmpeg'
     - 'fish'
     - 'fisher'
