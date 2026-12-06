@@ -23,7 +23,6 @@
       "automake"
       "bat"
       "biome"
-      "chezmoi"
       "cilium-cli"
       "cocoapods"
       "doppler"

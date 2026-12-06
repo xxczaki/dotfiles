@@ -8,4 +8,4 @@ packages:
     - 'build-essential'
     - 'jq'
     - 'bat'
-  # darwin packages moved to nix/darwin/homebrew.nix
+  # Mac packages live in ../nix/darwin (homebrew.nix, packages.nix)

@@ -1,0 +1,7 @@
+# Used only on the Pi (Linux). The Mac is managed by nix-darwin (../nix, ../home).
+.DS_Store
+
+{{- if ne .chezmoi.os "linux" }}
+completion-for-pnpm.sh
+.zshrc
+{{- end }}

@@ -1,0 +1,7 @@
+.DS_Store
+
+# Paths are relative to $HOME.
+
+# Migrate to XDG directories
+.npmrc
+

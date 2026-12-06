@@ -1,0 +1,29 @@
+[user]
+        name = Antoni Kępiński
+        email = 22645979+xxczaki@users.noreply.github.com
+        signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFkLZzVF/KjCgHwA0VMxlN2KgyU6t00VdooCYFUlAhV+
+[credential]
+        helper = osxkeychain
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[commit]
+        gpgsign = true
+[gpg]
+        format = ssh
+[gpg "ssh"]
+        program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+[push]
+        default = simple
+[pull]
+        rebase = true
+[rerere]
+        enabled = true
+        autoupdate = true
+[rebase]
+        autoStash = true
+[init]
+        defaultBranch = main

@@ -1,0 +1,6 @@
+[tools]
+pnpm = "12"
+node = "lts"
+
+[settings]
+idiomatic_version_file = true

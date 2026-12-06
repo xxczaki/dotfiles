@@ -1,8 +1,0 @@
-{{ if eq .chezmoi.os "darwin" -}}
-#!/bin/bash
-# reload when the plist changes: {{ include "private_Library/LaunchAgents/com.chezmoi.sync.plist.tmpl" | sha256sum }}
-# Old two-way agent (re-add + auto-push), replaced by com.chezmoi.sync.
-launchctl bootout "gui/$(id -u)/com.chezmoi.re-add" 2>/dev/null || true
-launchctl unload ~/Library/LaunchAgents/com.chezmoi.sync.plist 2>/dev/null || true
-launchctl load ~/Library/LaunchAgents/com.chezmoi.sync.plist
-{{ end -}}
