@@ -10,13 +10,13 @@ Everything is applied with one command:
 sudo darwin-rebuild switch
 ```
 
-It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config maintains) and builds the configuration named after the Mac's LocalHostName.
+It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config maintains) and builds the configuration named after the Mac's `LocalHostName`.
 
 - `nix/darwin/default.nix`: Nix itself, Touch ID sudo, hostname.
-- `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose (listed in the file).
+- `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose (_listed in the file_).
 - `nix/darwin/packages.nix`: CLI tools from nixpkgs.
 - `nix/darwin/defaults.nix`: macOS settings.
-- `nix/darwin/home.nix` + `home/`: dotfiles and the oom-guard background job.
+- `nix/darwin/home.nix` + `home/`: dotfiles and background jobs.
   - Most dotfiles are read-only links into the Nix store: edit them in `home/`, commit, rebuild.
   - Files apps rewrite (Claude, 1Password SSH agent, OrbStack) are writable copies. A rebuild won't overwrite one you changed; it warns instead.
   - For files an app owns entirely (gh, Codex), the rebuild only sets the specific options I care about and leaves the rest alone.
