@@ -18,7 +18,7 @@ let
     mode = "copy";
   };
 
-  dotfilesCheck = pkgs.writeShellScript "dotfiles-check" ''
+  dotfilesCheck = pkgs.writeShellScriptBin "dotfiles-check" ''
     # Every 4h: reports (never applies) repo updates, unapplied commits and
     # app-written copies that drifted from the repo. Applying needs sudo.
     export PATH=${
@@ -47,8 +47,16 @@ let
       cmp -s "$HOME/$target" "$source" || msgs+=("~/$target differs from the repo.")
     done < <(jq -r '.[] | select(.mode == "copy") | [.target, .source] | @tsv' /etc/home-files.json)
 
+    [ ''${#msgs[@]} -eq 0 ] && echo "$(date '+%F %T') ok"
     for m in "''${msgs[@]}"; do echo "$(date '+%F %T') $m"; notify "$m"; done
   '';
+
+  oomGuard = pkgs.writeShellScriptBin "oom-guard" (builtins.readFile ./oom-guard.sh);
+
+  # Agents start through this fixed path instead of a /nix/store path, so
+  # macOS shows a readable name under Login Items and doesn't register a new
+  # background item (and notify) every time a script changes.
+  bin = name: "/run/current-system/sw/bin/${name}";
 in
 {
   # Lets dotfiles-check tell whether the applied system matches the repo.
@@ -105,9 +113,14 @@ in
     '';
   };
 
+  environment.systemPackages = [
+    dotfilesCheck
+    oomGuard
+  ];
+
   launchd.user.agents = {
     oom-guard.serviceConfig = {
-      ProgramArguments = [ "${pkgs.writeShellScript "oom-guard" (builtins.readFile ./oom-guard.sh)}" ];
+      ProgramArguments = [ (bin "oom-guard") ];
       RunAtLoad = true;
       KeepAlive = true;
       ProcessType = "Interactive";
@@ -115,7 +128,7 @@ in
     };
 
     dotfiles-check.serviceConfig = {
-      ProgramArguments = [ "${dotfilesCheck}" ];
+      ProgramArguments = [ (bin "dotfiles-check") ];
       StartInterval = 14400;
       RunAtLoad = true;
       StandardOutPath = "/tmp/dotfiles-check.log";
