@@ -32,7 +32,6 @@ in
     ".config/fish/config.fish" = link ".config/fish/config.fish";
     ".config/git/ignore" = link ".config/git/ignore";
     ".config/mise/config.toml" = link ".config/mise/config.toml";
-    ".config/uv/uv.toml" = link ".config/uv/uv.toml";
     ".default-npm-packages" = link ".default-npm-packages";
     ".gitconfig" = link ".gitconfig";
     ".hushlogin" = link ".hushlogin";
@@ -46,6 +45,13 @@ in
     ".claude/settings.json" = copy ".claude/settings.json";
     ".config/1Password/ssh/agent.toml" = copy ".config/1Password/ssh/agent.toml";
     ".orbstack/vmconfig.json" = copy ".orbstack/vmconfig.json";
+
+    # Kombo's scripts/harden-package-managers.bash owns this (it sets
+    # exclude-newer); only provide a starting copy.
+    ".config/uv/uv.toml" = {
+      source = src + "/.config/uv/uv.toml";
+      mode = "create";
+    };
 
     # npm writes auth tokens here; only make sure it exists.
     ".config/npm/.npmrc" = {

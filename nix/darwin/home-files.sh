@@ -24,6 +24,11 @@ backup() {
 while IFS=$'\t' read -r target source mode; do
   dest="$HOME/$target"
   mkdir -p "$(dirname "$dest")"
+  # A file that used to be a read-only link becomes a real file in the
+  # other modes.
+  if [ "$mode" != link ] && [ -L "$dest" ] && [[ "$(readlink "$dest")" == /nix/store/* ]]; then
+    rm "$dest"
+  fi
   case "$mode" in
     link)
       if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$source" ]; then continue; fi
