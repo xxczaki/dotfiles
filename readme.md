@@ -1,8 +1,8 @@
 # 🔮 xxczaki's dotfiles
 
-> Backup of my settings and preferences
+> My setup, declared with Nix
 
-## Mac: nix-darwin
+## macOS: [nix-darwin](https://github.com/nix-darwin/nix-darwin)
 
 Everything is applied with one command:
 
@@ -16,13 +16,20 @@ It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config mai
 - `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose (listed in the file).
 - `nix/darwin/packages.nix`: CLI tools from nixpkgs.
 - `nix/darwin/defaults.nix`: macOS settings.
-- `nix/darwin/home.nix` + `home/`: dotfiles and per-user background jobs.
+- `nix/darwin/home.nix` + `home/`: dotfiles and the oom-guard background job.
   - Most dotfiles are read-only links into the Nix store: edit them in `home/`, commit, rebuild.
   - Files apps rewrite (Claude, 1Password SSH agent, OrbStack) are writable copies. A rebuild won't overwrite one you changed; it warns instead.
-  - Settings inside app-owned files (gh, Codex) are enforced key by key on every rebuild.
+  - For files an app owns entirely (gh, Codex), the rebuild only sets the specific options I care about and leaves the rest alone.
 
-Only root may use the Nix daemon (`allowed-users = root`, socket folder root-only), so every Nix command needs `sudo`. This is why home-manager isn't used: its activation runs as the user and needs the daemon.
+Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That way, malware running as my user can't use a daemon bug to get root without a password prompt. It's also why there's no home-manager: it needs the daemon while running as my user.
 
-## Pi: chezmoi
+## Linux: [chezmoi](https://www.chezmoi.io/)
 
-`.chezmoiroot` points chezmoi at `pi/` (Linux only, apt packages in `pi/.chezmoidata/packages.yaml`).
+`.chezmoiroot` points chezmoi at `pi/`. Packages are installed with apt, listed in `pi/.chezmoidata/packages.yaml`.
+
+> [!NOTE]
+> I plan to move the Raspberry Pi to NixOS eventually.
+
+### License
+
+MIT
