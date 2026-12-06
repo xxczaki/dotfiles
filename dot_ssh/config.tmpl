@@ -1,3 +1,7 @@
+{{- if (joinPath .chezmoi.homeDir ".ssh/conductor_config" | lstat) -}}
+Include {{ .chezmoi.homeDir }}/.ssh/conductor_config
+
+{{ end -}}
 {{- if (joinPath .chezmoi.homeDir ".orbstack/ssh/config" | lstat) -}}
 Include ~/.orbstack/ssh/config
 {{- end }}

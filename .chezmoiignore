@@ -2,6 +2,7 @@
 readme.md
 license
 settings.json
+renovate.json
 
 {{- if ne .chezmoi.os "darwin" }}
 .ssh/config
