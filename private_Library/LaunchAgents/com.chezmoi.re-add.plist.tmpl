@@ -7,8 +7,8 @@
     <string>com.chezmoi.re-add</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/opt/homebrew/bin/chezmoi</string>
-        <string>re-add</string>
+        <string>/bin/bash</string>
+        <string>{{ .chezmoi.homeDir }}/.local/bin/chezmoi-sync.sh</string>
     </array>
     <key>StartInterval</key>
     <integer>14400</integer>

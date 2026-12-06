@@ -1,5 +1,6 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
+# reload when the plist changes: {{ include "private_Library/LaunchAgents/com.chezmoi.re-add.plist.tmpl" | sha256sum }}
 launchctl unload ~/Library/LaunchAgents/com.chezmoi.re-add.plist 2>/dev/null || true
 launchctl load ~/Library/LaunchAgents/com.chezmoi.re-add.plist
 {{ end -}}
