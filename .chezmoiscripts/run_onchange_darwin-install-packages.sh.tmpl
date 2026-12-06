@@ -11,8 +11,5 @@ brew {{ . | quote }}
 {{ range .packages.darwin.casks -}}
 cask {{ . | quote }}
 {{ end -}}
-{{ range .packages.darwin.extensions -}}
-vscode {{ . | quote }}
-{{ end -}}
 EOF
 {{ end -}}
