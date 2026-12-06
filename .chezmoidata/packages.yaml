@@ -63,7 +63,6 @@ packages:
     - 'google-chrome'
     - 'notion'
     - 'orbstack'
-    - 'postman'
     - 'raycast'
     - 'sf-symbols'
     - 'slack'
