@@ -3,6 +3,9 @@ set -U fish_greeting
 
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
+# Nix: home-manager packages, nix-darwin system tools, then Nix itself (ahead of Homebrew)
+fish_add_path --global --prepend --move /nix/var/nix/profiles/default/bin /run/current-system/sw/bin /etc/profiles/per-user/$USER/bin
+
 set -gx NPM_CONFIG_USERCONFIG "$HOME/.config/npm/.npmrc"
 
 {{ if (joinPath .chezmoi.homeDir ".orbstack/ssh/config" | lstat) -}}

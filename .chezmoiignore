@@ -3,6 +3,11 @@ readme.md
 license
 renovate.json
 
+# nix config lives in this repo but is not a dotfile
+flake.nix
+flake.lock
+nix
+
 {{- if ne .chezmoi.os "darwin" }}
 .ssh/config
 .config/fish
@@ -10,7 +15,7 @@ Library/Application Support/com.mitchellh.ghostty/config
 Library/LaunchAgents/com.xxczaki.oom-guard.plist
 .local/bin/oom-guard.sh
 .local/bin/chezmoi-sync.sh
-Library/LaunchAgents/com.chezmoi.re-add.plist
+Library/LaunchAgents/com.chezmoi.sync.plist
 {{- end }}
 
 {{- if ne .chezmoi.os "linux" }}
@@ -18,7 +23,3 @@ completion-for-pnpm.sh
 .zshrc
 {{- end }}
 
-
-{{- if not (lookPath "npm") }}
-.config/npm
-{{- end }}

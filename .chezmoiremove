@@ -4,3 +4,6 @@
 
 # Migrate to XDG directories
 .npmrc
+
+# Old two-way sync agent, replaced by com.chezmoi.sync
+Library/LaunchAgents/com.chezmoi.re-add.plist
