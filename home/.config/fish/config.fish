@@ -9,8 +9,10 @@ fish_add_path --global --prepend --move /nix/var/nix/profiles/default/bin /run/c
 set -gx NPM_CONFIG_USERCONFIG "$HOME/.config/npm/.npmrc"
 
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-# mise
-mise activate fish --shims | source
+# mise: full activation, so per-project versions (.node-version, mise.toml)
+# and [env] apply on cd. Homebrew's mise used to do this via a vendor_conf.d
+# file; the nixpkgs mise doesn't ship one for Homebrew's fish.
+mise activate fish | source
 
 # Aliases
 alias cat='bat --paging=never'
