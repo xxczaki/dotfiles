@@ -1,5 +1,5 @@
 {
-  description = "xxczaki's Mac (nix-darwin): system, Homebrew, macOS settings and dotfiles";
+  description = "My setup, declared with Nix";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
