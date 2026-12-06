@@ -1,4 +1,4 @@
-# Dotfiles and per-user background jobs. Files live in ../../home.
+# Dotfiles and the oom-guard background job. Files live in ../../home.
 {
   config,
   lib,
@@ -9,7 +9,6 @@
 let
   user = config.system.primaryUser;
   home = config.users.users.${user}.home;
-  repo = "${home}/.local/share/chezmoi";
   src = ../../home;
 
   link = path: { source = src + "/${path}"; };
@@ -18,48 +17,15 @@ let
     mode = "copy";
   };
 
-  dotfilesCheck = pkgs.writeShellScriptBin "dotfiles-check" ''
-    # Every 4h: reports (never applies) repo updates, unapplied commits and
-    # app-written copies that drifted from the repo. Applying needs sudo.
-    export PATH=${
-      lib.makeBinPath [
-        pkgs.git
-        pkgs.jq
-      ]
-    }:/usr/bin:/bin
-    notify() { /usr/bin/osascript -e "display notification \"$1\" with title \"dotfiles\"" >/dev/null 2>&1 || true; }
-    msgs=()
-
-    if git -C ${repo} fetch -q origin 2>/dev/null; then
-      behind=$(git -C ${repo} rev-list --count HEAD..@{u} 2>/dev/null || echo 0)
-      [ "$behind" -gt 0 ] && msgs+=("$behind new commit(s) on origin. Review, pull, then rebuild.")
-    else
-      msgs+=("git fetch failed.")
-    fi
-
-    head=$(git -C ${repo} rev-parse HEAD)
-    applied=$(jq -r '.configurationRevision // empty' /run/current-system/darwin-version.json)
-    if [ -n "$applied" ] && [ "$applied" != "$head" ]; then
-      msgs+=("Repo has changes that aren't applied. Run rebuild.")
-    fi
-
-    while IFS=$'\t' read -r target source; do
-      cmp -s "$HOME/$target" "$source" || msgs+=("~/$target differs from the repo.")
-    done < <(jq -r '.[] | select(.mode == "copy") | [.target, .source] | @tsv' /etc/home-files.json)
-
-    [ ''${#msgs[@]} -eq 0 ] && echo "$(date '+%F %T') ok"
-    for m in "''${msgs[@]}"; do echo "$(date '+%F %T') $m"; notify "$m"; done
-  '';
-
   oomGuard = pkgs.writeShellScriptBin "oom-guard" (builtins.readFile ./oom-guard.sh);
 
-  # Agents start through this fixed path instead of a /nix/store path, so
+  # The agent starts through this fixed path instead of a /nix/store path, so
   # macOS shows a readable name under Login Items and doesn't register a new
   # background item (and notify) every time a script changes.
   bin = name: "/run/current-system/sw/bin/${name}";
 in
 {
-  # Lets dotfiles-check tell whether the applied system matches the repo.
+  # `darwin-version --configuration-revision` shows which commit is applied.
   system.configurationRevision = self.rev or self.dirtyRev or null;
 
   home-files.files = {
@@ -113,10 +79,7 @@ in
     '';
   };
 
-  environment.systemPackages = [
-    dotfilesCheck
-    oomGuard
-  ];
+  environment.systemPackages = [ oomGuard ];
 
   launchd.user.agents = {
     oom-guard.serviceConfig = {
@@ -125,14 +88,6 @@ in
       KeepAlive = true;
       ProcessType = "Interactive";
       StandardErrorPath = "${home}/Library/Logs/oom-guard.log";
-    };
-
-    dotfiles-check.serviceConfig = {
-      ProgramArguments = [ (bin "dotfiles-check") ];
-      StartInterval = 14400;
-      RunAtLoad = true;
-      StandardOutPath = "/tmp/dotfiles-check.log";
-      StandardErrorPath = "/tmp/dotfiles-check.log";
     };
   };
 }

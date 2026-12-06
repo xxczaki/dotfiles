@@ -71,9 +71,6 @@ in
   };
 
   config = {
-    # Exposes the manifest so the dotfiles-check agent can compare copies.
-    environment.etc."home-files.json".source = manifest;
-
     system.activationScripts.postActivation.text = lib.mkAfter ''
       echo "setting up home files..." >&2
       sudo -u ${user} --set-home ${run}

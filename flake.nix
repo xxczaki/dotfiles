@@ -13,8 +13,9 @@
   outputs =
     { self, nix-darwin, ... }:
     {
-      # Apply with: sudo darwin-rebuild switch --flake ~/.local/share/chezmoi#mac
-      darwinConfigurations.mac = nix-darwin.lib.darwinSystem {
+      # Named after the LocalHostName, which darwin-rebuild picks by default.
+      # Apply with: sudo darwin-rebuild switch
+      darwinConfigurations."undefined-macbook-pro" = nix-darwin.lib.darwinSystem {
         specialArgs = { inherit self; };
         modules = [
           ./nix/darwin/default.nix
