@@ -57,7 +57,7 @@ in
   home-files.enforce = {
     # Short-lived gh OAuth tokens. gh owns config.yml, so set just this key.
     gh-expiring-credentials = ''
-      /opt/homebrew/bin/gh config set expiring_credentials enabled
+      ${pkgs.gh}/bin/gh config set expiring_credentials enabled
     '';
 
     # Codex rewrites ~/.codex/config.toml itself; only keep its login tokens

@@ -6,53 +6,34 @@
     onActivation = {
       autoUpdate = false;
       upgrade = false;
-      # "none" while we check the list matches reality; then "uninstall".
-      # Never "zap": it also deletes app data.
-      cleanup = "none";
+      # Remove formulae/casks not listed here. Never "zap": it also deletes
+      # app data.
+      cleanup = "uninstall";
     };
 
-    taps = [
-      "hashicorp/tap"
-      "norwoodj/tap"
-    ];
+    taps = [ "hashicorp/tap" ];
 
-    # CLI tools move to nix/home/common.nix step by step; remove them here as they do.
+    # Most CLI tools come from nixpkgs (packages.nix). What stays here:
+    # - ansible: brew's is the full community bundle; nixpkgs' is ansible-core
+    # - telnet: nixpkgs only has it in inetutils, which would shadow macOS
+    #   ping/ifconfig/hostname
+    # - terraform: unfree in nixpkgs, so not in the binary cache; HashiCorp's
+    #   tap ships their official binary
+    # - postgresql@18, redis: data lives in Homebrew's paths
+    # - python@3.12 + setuptools: build dependencies; cocoapods: Xcode
+    # - watchman: runs its own LaunchAgent; fish + fisher: login shell
     brews = [
       "ansible"
-      "argocd"
-      "automake"
-      "bat"
-      "biome"
-      "cilium-cli"
       "cocoapods"
-      "doppler"
-      "ffmpeg"
       "fish"
       "fisher"
-      "gh"
-      "git"
-      "git-town"
-      "gnupg"
-      "helm"
-      "norwoodj/tap/helm-docs"
-      "hyperfine"
-      "imagemagick"
-      "jq"
-      "kor"
-      "kubeseal"
-      "mise"
       "postgresql@18"
       "python-setuptools"
       "python@3.12"
       "redis"
-      "rustup"
       "telnet"
       "hashicorp/tap/terraform"
-      "uv"
-      "vim"
       "watchman"
-      "ykman"
-      "yq"
     ];
 
     # Not listed on purpose: the work MDM installs and auto-updates these, so brew

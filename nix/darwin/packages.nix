@@ -1,11 +1,35 @@
-# CLI tools from nixpkgs, installed into /etc/profiles/per-user/xxczaki/bin.
-# They move here from homebrew.nix one batch at a time.
+# CLI tools from nixpkgs, installed into /etc/profiles/per-user/xxczaki/bin
+# (on PATH ahead of Homebrew). Versions come from the pinned nixpkgs in
+# flake.lock.
 #
 # Not home-manager on purpose: its activation runs as the user and needs the
-# Nix daemon, which only root may use here (see default.nix). Dotfiles stay
-# in chezmoi.
+# Nix daemon, which only root may use here (see default.nix).
 { pkgs, ... }:
 {
   users.users.xxczaki.packages = with pkgs; [
+    argocd
+    automake
+    bat
+    biome
+    cilium-cli
+    doppler
+    ffmpeg
+    gh
+    git
+    git-town
+    gnupg
+    helm-docs
+    hyperfine
+    imagemagick
+    jq
+    kor
+    kubeseal
+    kubernetes-helm
+    mise
+    rustup
+    uv
+    vim
+    yq-go
+    yubikey-manager
   ];
 }
