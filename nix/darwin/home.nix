@@ -38,6 +38,7 @@ in
     ".gitconfig" = link ".gitconfig";
     ".hushlogin" = link ".hushlogin";
     ".ssh/config" = link ".ssh/config";
+    ".ssh/github.pub" = link ".ssh/github.pub";
     ".vimrc" = link ".vimrc";
     ".zprofile" = link ".zprofile";
     "Library/Application Support/com.mitchellh.ghostty/config" =

@@ -30,8 +30,6 @@
 #  https://developer.1password.com/docs/ssh/agent/config
 [[ssh-keys]]
 item = "GitHub SSH Key"
-vault = "Persönlich"
-account = "Parsify Technologies"
 
 [[ssh-keys]]
 item = "Home Assistant SSH"
