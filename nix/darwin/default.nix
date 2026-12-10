@@ -31,10 +31,6 @@
   system.primaryUser = "xxczaki";
   users.users.xxczaki.home = "/Users/xxczaki";
 
-  networking.computerName = "undefined macbook pro";
-  networking.hostName = "undefined-macbook-pro";
-  networking.localHostName = "undefined-macbook-pro";
-
   time.timeZone = "Europe/Berlin";
 
   # Touch ID for sudo

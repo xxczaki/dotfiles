@@ -13,7 +13,7 @@
   outputs =
     { self, nix-darwin, ... }:
     {
-      darwinConfigurations."undefined-macbook-pro" = nix-darwin.lib.darwinSystem {
+      darwinConfigurations."Antoni-Kepinski-K4V9XT75MW" = nix-darwin.lib.darwinSystem {
         specialArgs = { inherit self; };
         modules = [
           ./nix/darwin/default.nix
