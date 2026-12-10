@@ -25,7 +25,7 @@
     # darwin-rebuild uses /etc/nix-darwin/flake.nix by default, so plain
     # `sudo darwin-rebuild switch` finds this repo.
     mkdir -p /etc/nix-darwin
-    ln -sfn /Users/xxczaki/.local/share/chezmoi/flake.nix /etc/nix-darwin/flake.nix
+    ln -sfn /Users/xxczaki/dev/dotfiles/flake.nix /etc/nix-darwin/flake.nix
   '';
 
   system.primaryUser = "xxczaki";
