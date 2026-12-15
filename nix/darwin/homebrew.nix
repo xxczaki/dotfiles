@@ -18,7 +18,8 @@
     # - telnet: nixpkgs only has it in inetutils, which would shadow macOS
     #   ping/ifconfig/hostname
     # - terraform: unfree in nixpkgs, so not in the binary cache; HashiCorp's
-    #   tap ships their official binary
+    #   tap ships their official binary. Only for work repos; personal IaC
+    #   uses opentofu (packages.nix)
     # - postgresql@18, redis: data lives in Homebrew's paths
     # - python@3.12 + setuptools: build dependencies; cocoapods: Xcode
     # - watchman: runs its own LaunchAgent; fish + fisher: login shell
