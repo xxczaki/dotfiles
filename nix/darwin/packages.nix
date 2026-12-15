@@ -25,6 +25,7 @@
     kubeseal
     kubernetes-helm
     mise
+    opentofu
     rustup
     uv
     vim
