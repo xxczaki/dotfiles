@@ -33,6 +33,7 @@ item = "GitHub SSH Key"
 
 [[ssh-keys]]
 item = "Home Assistant SSH"
+vault = "Wicek"
 
 [[ssh-keys]]
 vault = "Employee"
