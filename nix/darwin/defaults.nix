@@ -24,7 +24,6 @@
       NSAutomaticSpellingCorrectionEnabled = false;
 
       # Input
-      "com.apple.mouse.tapBehavior" = 1;
       "com.apple.swipescrolldirection" = false;
       AppleKeyboardUIMode = 3;
       ApplePressAndHoldEnabled = false;
@@ -42,7 +41,7 @@
     # No "downloaded from the internet" prompt
     LaunchServices.LSQuarantine = false;
 
-    trackpad.Clicking = true;
+    trackpad.Clicking = false;
 
     screencapture = {
       location = "~/Desktop";
@@ -97,6 +96,8 @@
           "de"
         ];
         AppleLocale = "de_DE";
+        # Tap to click off. The typed option only accepts 1.
+        "com.apple.mouse.tapBehavior" = 0;
       };
       "com.apple.print.PrintingPrefs"."Quit When Finished" = true;
       "com.apple.finder" = {
