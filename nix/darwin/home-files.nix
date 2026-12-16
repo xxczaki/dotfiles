@@ -1,5 +1,5 @@
 # Minimal dotfile manager: puts files from ../../home into the user's home on
-# every `darwin-rebuild switch`, as the user. Replaces chezmoi on the Mac.
+# every `darwin-rebuild switch`, as the user.
 # (home-manager can't be used: its activation needs the Nix daemon, which only
 # root may use here.)
 {

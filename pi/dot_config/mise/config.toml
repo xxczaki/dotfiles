@@ -1,6 +1,0 @@
-[tools]
-pnpm = "12.26.0"
-node = "lts"
-
-[settings]
-idiomatic_version_file = true
