@@ -23,13 +23,6 @@ It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config mai
 
 Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That way, malware running as my user can't use a daemon bug to get root without a password prompt. It's also why there's no home-manager: it needs the daemon while running as my user.
 
-## Linux: [chezmoi](https://www.chezmoi.io/)
-
-`.chezmoiroot` points chezmoi at `pi/`. Packages are installed with apt, listed in `pi/.chezmoidata/packages.yaml`.
-
-> [!NOTE]
-> I plan to move the Raspberry Pi to NixOS eventually.
-
 ### License
 
 MIT
