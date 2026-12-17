@@ -57,6 +57,33 @@ in
   };
 
   home-files.enforce = {
+    # Keep T3's preview tools out of agent sessions. Claude opts into Chrome
+    # explicitly because T3 stops enabling it when browser access is off.
+    t3-browser = ''
+      f="$HOME/.t3/userdata/settings.json"
+      mkdir -p "$(dirname "$f")" || exit 1
+      [ -e "$f" ] || printf '{}\n' > "$f"
+      tmp=$(mktemp "$f.XXXXXX") || exit 1
+      jq -e '
+        .enableAgentBrowserAccess = false
+        | .providerInstances.claudeAgent.driver //= "claudeAgent"
+        | .providerInstances.claudeAgent.config.launchArgs |= (
+            (. // "")
+            | if test("(^|\\s)--chrome(\\s|$)") then .
+              elif . == "" then "--chrome"
+              else . + " --chrome" end
+          )
+      ' "$f" > "$tmp" || { rm -f "$tmp"; exit 1; }
+      if cmp -s "$tmp" "$f"; then rm -f "$tmp"; else mv "$tmp" "$f"; fi
+    '';
+
+    codex-browser = ''
+      f="$HOME/.codex/AGENTS.md"
+      mkdir -p "$HOME/.codex" || exit 1
+      rule="Use Google Chrome for browser automation. Avoid T3 Code's built-in browser and preview_* tools."
+      grep -Fxq "$rule" "$f" 2>/dev/null || printf '\n%s\n' "$rule" >> "$f"
+    '';
+
     # Short-lived gh OAuth tokens. gh owns config.yml, so set just this key.
     gh-expiring-credentials = ''
       ${pkgs.gh}/bin/gh config set expiring_credentials enabled
