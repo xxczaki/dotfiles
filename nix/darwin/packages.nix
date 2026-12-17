@@ -12,6 +12,7 @@
     bat
     biome
     cilium-cli
+    codex
     doppler
     ffmpeg
     gh
