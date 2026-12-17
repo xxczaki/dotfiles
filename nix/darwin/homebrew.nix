@@ -42,6 +42,7 @@
     casks = [
       "1password-cli"
       "android-studio"
+      "chatgpt"
       "cleanshot"
       "discord"
       "gcloud-cli"

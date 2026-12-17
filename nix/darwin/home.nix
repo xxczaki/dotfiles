@@ -62,20 +62,22 @@ in
       ${pkgs.gh}/bin/gh config set expiring_credentials enabled
     '';
 
-    # Codex rewrites ~/.codex/config.toml itself; only keep its login tokens
-    # in the macOS keychain instead of plaintext ~/.codex/auth.json.
+    # Keep Codex login and MCP OAuth tokens in Keychain. Codex owns the
+    # rest of config.toml, so only replace these two top-level settings.
     codex-keyring = ''
       f="$HOME/.codex/config.toml"
       mkdir -p "$HOME/.codex"
       [ -e "$f" ] || install -m 600 /dev/null "$f"
-      tmp=$(mktemp)
+      tmp=$(mktemp) || exit 1
       awk '
-        BEGIN { line = "cli_auth_credentials_store = \"keyring\""; done = 0; intable = 0 }
-        /^[[:space:]]*\[/ { if (!done) { print line; print ""; done = 1 }; intable = 1 }
-        !intable && /^[[:space:]]*cli_auth_credentials_store[[:space:]]*=/ { if (!done) { print line; done = 1 }; next }
+        BEGIN {
+          print "cli_auth_credentials_store = \"keyring\""
+          print "mcp_oauth_credentials_store = \"keyring\""
+        }
+        /^[[:space:]]*\[/ { intable = 1 }
+        !intable && /^[[:space:]]*(cli_auth|mcp_oauth)_credentials_store[[:space:]]*=/ { next }
         { print }
-        END { if (!done) print line }
-      ' "$f" > "$tmp"
+      ' "$f" > "$tmp" || exit 1
       cmp -s "$tmp" "$f" || cat "$tmp" > "$f"
       rm -f "$tmp"
     '';

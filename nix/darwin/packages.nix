@@ -12,7 +12,10 @@
     bat
     biome
     cilium-cli
-    codex
+    # Keep codex on PATH for T3 and shells. ChatGPT supplies the signed CLI.
+    (writeShellScriptBin "codex" ''
+      exec /Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex "$@"
+    '')
     doppler
     ffmpeg
     gh
