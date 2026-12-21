@@ -29,6 +29,7 @@ in
   system.configurationRevision = self.rev or self.dirtyRev or null;
 
   home-files.files = {
+    ".codex/skills/chrome-extension/SKILL.md" = copy ".codex/skills/chrome-extension/SKILL.md";
     ".config/fish/config.fish" = link ".config/fish/config.fish";
     ".config/git/ignore" = link ".config/git/ignore";
     ".config/mise/config.toml" = link ".config/mise/config.toml";
@@ -102,8 +103,21 @@ in
     codex-browser = ''
       f="$HOME/.codex/AGENTS.md"
       mkdir -p "$HOME/.codex" || exit 1
-      rule="Use Google Chrome for browser automation. Avoid T3 Code's built-in browser and preview_* tools."
-      grep -Fxq "$rule" "$f" 2>/dev/null || printf '\n%s\n' "$rule" >> "$f"
+      touch "$f" || exit 1
+      rule="For browser automation use Google Chrome through the extension. Read ~/.codex/skills/chrome-extension/SKILL.md first, even if no Chrome tool is listed. Never use AppleScript, osascript, or Apple Events for browser automation. Avoid T3 Code’s built-in browser and preview_* tools. If the Chrome extension is unavailable, report the blocker before trying any other browser automation method."
+      tmp=$(mktemp "$f.XXXXXX") || exit 1
+      legacy="Use Google Chrome for browser automation. Avoid T3 Code's built-in browser and preview_* tools."
+      previous="Use Google Chrome through the Chrome extension for browser automation. Never use AppleScript, osascript, or Apple Events for browser automation. Avoid T3 Code’s built-in browser and preview_* tools. If the Chrome extension is unavailable, report the blocker before trying any other browser automation method."
+      awk -v rule="$rule" -v legacy="$legacy" -v previous="$previous" '
+        $0 == rule || $0 == legacy || $0 == previous {
+          if (!seen++) print rule
+          next
+        }
+        { print }
+        END { if (!seen) print rule }
+      ' "$f" > "$tmp" || exit 1
+      cmp -s "$tmp" "$f" || cat "$tmp" > "$f"
+      rm -f "$tmp"
     '';
 
     # Short-lived gh OAuth tokens. gh owns config.yml, so set just this key.
