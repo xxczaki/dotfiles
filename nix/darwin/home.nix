@@ -58,13 +58,13 @@ in
 
   home-files.enforce = {
     writing-style = ''
-      skill="$HOME/dev/writing-style/xxczaki-style"
+      skill="$HOME/dev/writing-style/xxczaki-writing-style"
       [ -f "$skill/SKILL.md" ] || exit 0
-      rule='When drafting or editing English text for me to send or publish under my name, use the xxczaki-style skill. If it is not listed, read ~/dev/writing-style/xxczaki-style/SKILL.md. Skip it for ordinary replies to me.'
+      rule='When drafting or editing English text for me to send or publish under my name, use the xxczaki-writing-style skill. If it is not listed, read ~/dev/writing-style/xxczaki-writing-style/SKILL.md. Skip it for ordinary replies to me.'
       for file in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
         skills="$(dirname "$file")/skills"
         mkdir -p "$skills" || exit 1
-        target="$skills/xxczaki-style"
+        target="$skills/xxczaki-writing-style"
         if [ ! -e "$target" ] && [ ! -L "$target" ]; then
           ln -s "$skill" "$target" || exit 1
         fi
