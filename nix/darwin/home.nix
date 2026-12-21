@@ -100,21 +100,23 @@ in
       if cmp -s "$tmp" "$f"; then rm -f "$tmp"; else mv "$tmp" "$f"; fi
     '';
 
-    codex-browser = ''
+    codex-ui = ''
       f="$HOME/.codex/AGENTS.md"
       mkdir -p "$HOME/.codex" || exit 1
       touch "$f" || exit 1
       rule="For browser automation use Google Chrome through the extension. Read ~/.codex/skills/chrome-extension/SKILL.md first, even if no Chrome tool is listed. Never use AppleScript, osascript, or Apple Events for browser automation. Avoid T3 Code’s built-in browser and preview_* tools. If the Chrome extension is unavailable, report the blocker before trying any other browser automation method."
       tmp=$(mktemp "$f.XXXXXX") || exit 1
+      desktop="For macOS desktop apps, read /Applications/ChatGPT.app/Contents/Resources/plugins/openai-bundled/plugins/computer-use/skills/computer-use/SKILL.md and use @oai/sky through mcp__node_repl__js, even if no dedicated Computer Use tool is listed. Keep using the Chrome extension for browser automation."
       legacy="Use Google Chrome for browser automation. Avoid T3 Code's built-in browser and preview_* tools."
       previous="Use Google Chrome through the Chrome extension for browser automation. Never use AppleScript, osascript, or Apple Events for browser automation. Avoid T3 Code’s built-in browser and preview_* tools. If the Chrome extension is unavailable, report the blocker before trying any other browser automation method."
-      awk -v rule="$rule" -v legacy="$legacy" -v previous="$previous" '
+      awk -v rule="$rule" -v desktop="$desktop" -v legacy="$legacy" -v previous="$previous" '
+        $0 == desktop { next }
         $0 == rule || $0 == legacy || $0 == previous {
           if (!seen++) print rule
           next
         }
         { print }
-        END { if (!seen) print rule }
+        END { if (!seen) print rule; print desktop }
       ' "$f" > "$tmp" || exit 1
       cmp -s "$tmp" "$f" || cat "$tmp" > "$f"
       rm -f "$tmp"
