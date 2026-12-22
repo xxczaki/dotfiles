@@ -26,7 +26,6 @@
     hyperfine
     imagemagick
     jq
-    kubeseal
     kubernetes-helm
     mise
     opentofu
