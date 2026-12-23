@@ -1,0 +1,7 @@
+[shell_environment_policy.set]
+# ~/.doppler is unreadable for Codex. An empty folder makes Doppler report
+# "not logged in", so Kombo's scripts fall back to .env.development.
+DOPPLER_CONFIG_DIR = "/tmp/doppler-none"
+# pnpm's shared store is read-only in the sandbox, so pnpm would try to
+# reinstall everything before each command and fail. Run installs outside.
+pnpm_config_verify_deps_before_run = "false"

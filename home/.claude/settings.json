@@ -1,11 +1,112 @@
 {
   "permissions": {
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "ask": [
+      "Bash(dangerouslyDisableSandbox:true)",
+      "Monitor(dangerouslyDisableSandbox:true)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(//**/.claude/settings.json)",
+      "Edit(//**/.claude/settings.local.json)"
+    ],
+    "deny": [
+      "Read(~/.ssh/id_*)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.config/op/**)",
+      "Read(~/.config/npm/**)",
+      "Read(~/.doppler/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.kube/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.terraform.d/**)",
+      "Read(~/.kombo-dev/**)",
+      "Read(~/.orbstack/ssh/**)",
+      "Read(~/.t3/userdata/secrets/**)",
+      "Read(~/.codex/secrets/**)",
+      "Read(~/.claude.json)",
+      "Read(~/.zsh_history)",
+      "Read(~/.local/share/fish/**)",
+      "Read(~/Library/Keychains/**)",
+      "Read(~/dev/**/.env)"
+    ]
   },
   "enabledPlugins": {
     "swift-lsp@claude-plugins-official": true
   },
   "skipWorkflowUsageWarning": true,
   "skipAutoPermissionPrompt": true,
-  "switchModelsOnFlag": false
+  "switchModelsOnFlag": false,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[ -z \"$SANDBOX_RUNTIME\" ] || export DOPPLER_CONFIG_DIR=\"$TMPDIR/doppler-none\" pnpm_config_verify_deps_before_run=false' >> \"$CLAUDE_ENV_FILE\""
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyRead": [
+        "~/"
+      ],
+      "allowRead": [
+        "~/dev",
+        "~/.t3/worktrees",
+        "~/.t3/scratch",
+        "~/.t3/userdata/attachments",
+        "~/.claude/skills",
+        "~/.claude/plugins",
+        "~/.claude/shell-snapshots",
+        "~/.claude/rm-guard",
+        "~/.claude/CLAUDE.md",
+        "~/.local/share/mise",
+        "~/.local/share/claude",
+        "~/.local/bin",
+        "~/.config/mise",
+        "~/.config/git",
+        "~/.gitconfig",
+        "~/.ssh/config",
+        "~/Library/pnpm",
+        "~/.cache/node",
+        "~/.cache/kombo",
+        "~/.cache/prisma",
+        "~/.ssh/github.pub",
+        "~/.ssh/known_hosts",
+        "~/Library/Preferences/pnpm",
+        "~/.local/state/mise",
+        "~/Library/Caches/mise",
+        "~/Library/Caches/pnpm",
+        "~/.local/state/pnpm"
+      ],
+      "allowWrite": [
+        "/private/tmp/pnpm-store-operation-locks-502"
+      ]
+    },
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": [
+        "registry.npmjs.org"
+      ],
+      "allowUnixSockets": [
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+      ]
+    },
+    "excludedCommands": [
+      "gh pr view *",
+      "gh pr list *",
+      "gh pr diff *",
+      "gh pr checks *",
+      "gh run view *",
+      "gh run list *",
+      "gh issue view *",
+      "gh issue list *"
+    ]
+  }
 }
