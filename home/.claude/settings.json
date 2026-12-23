@@ -6,5 +6,6 @@
     "swift-lsp@claude-plugins-official": true
   },
   "skipWorkflowUsageWarning": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "switchModelsOnFlag": false
 }
