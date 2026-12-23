@@ -48,7 +48,11 @@ in
     # Apps rewrite these, so they get writable copies.
     ".claude/settings.json" = copy ".claude/settings.json";
     ".config/1Password/ssh/agent.toml" = copy ".config/1Password/ssh/agent.toml";
+    # OrbStack, locked down: no admin helper, no direct network route to
+    # container IPs, ports on localhost only, and at most 4 GB of memory.
     ".orbstack/vmconfig.json" = copy ".orbstack/vmconfig.json";
+    # Containers can't gain extra privileges through setuid programs.
+    ".orbstack/config/docker.json" = copy ".orbstack/config/docker.json";
 
     # npm writes auth tokens here; only make sure it exists.
     ".config/npm/.npmrc" = {
