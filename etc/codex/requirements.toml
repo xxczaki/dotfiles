@@ -1,0 +1,42 @@
+# Deployed root-owned to /etc/codex, so agents can't edit it. Applies to every
+# Codex client on this Mac, including T3 Code, whatever sandbox it asks for.
+# Any deny_read entry also keeps approved commands sandboxed and turns off
+# "Full access". Keep the list in sync with home/.claude/settings.json.
+[permissions.filesystem]
+deny_read = [
+  "~/.ssh/id_*",
+  "~/.aws",
+  "~/.config/gh",
+  "~/.config/gcloud",
+  "~/.config/op",
+  "~/.config/npm",
+  "~/.doppler",
+  "~/.docker/config.json",
+  "~/.kube",
+  "~/.gnupg",
+  "~/.terraform.d",
+  "~/.kombo-dev",
+  "~/.orbstack/ssh",
+  "~/.t3/userdata/secrets",
+  "~/.codex/secrets",
+  "~/.claude.json",
+  "~/.zsh_history",
+  "~/.local/share/fish",
+  "~/Library/Keychains",
+  "~/dev/**/.env",
+]
+
+# Without this proxy, allowing network would also allow the Docker socket.
+# Hosts not listed here need approval.
+[experimental_network]
+enabled = true
+allow_local_binding = true
+
+[experimental_network.domains]
+"registry.npmjs.org" = "allow"
+"ssh.github.com" = "allow"
+"localhost" = "allow"
+"127.0.0.1" = "allow"
+
+[experimental_network.unix_sockets]
+"/Users/xxczaki/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" = "allow"
