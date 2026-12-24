@@ -23,6 +23,10 @@ It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config mai
 
 Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That way, malware running as my user can't use a daemon bug to get root without a password prompt. It's also why there's no home-manager: it needs the daemon while running as my user.
 
+### Coding agents
+
+`agent-machine` creates a Linux machine in OrbStack with Docker, Claude Code, and Codex. Agents there have no admin rights and can't reach my files, SSH keys, or containers on the Mac. In T3 Code, I add it as an SSH environment named `agents`.
+
 ### License
 
 MIT
