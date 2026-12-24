@@ -25,7 +25,7 @@ Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That wa
 
 ### Coding agents
 
-`agent-machine` creates a Linux machine in OrbStack with Docker, Claude Code, and Codex. Agents there have no admin rights and can't reach my files, SSH keys, or containers on the Mac. In T3 Code, I add it as an SSH environment named `agents`.
+`agent-machine` creates a Linux machine in OrbStack with Docker, Claude Code, and Codex. Agents there have no admin rights and can't reach my files, SSH keys, or containers on the Mac. They sign commits with a separate key that can't push to GitHub. In T3 Code, I add the machine as an SSH environment named `agents`.
 
 ### License
 

@@ -92,6 +92,13 @@ git config --global user.email '22645979+xxczaki@users.noreply.github.com'
 git config --global init.defaultBranch main
 git config --global pull.rebase true
 
+# Signs commits with a key that only exists here. My main key can also push to
+# GitHub, so it stays in 1Password.
+[ -f ~/.ssh/signing ] || ssh-keygen -q -t ed25519 -N '' -C agents -f ~/.ssh/signing
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/signing.pub
+git config --global commit.gpgsign true
+
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
 mise use -g -y node@lts pnpm gh npm:node-gyp claude codex
@@ -101,3 +108,5 @@ docker info --format 'Docker {{.ServerVersion}}, rootless'
 AGENT
 
 echo "Ready. Log in with: ssh -t $name 'claude auth login; codex login --device-auth; gh auth login'"
+echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
+"$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
