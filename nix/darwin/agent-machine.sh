@@ -1,0 +1,112 @@
+#!/bin/bash
+# Creates (or updates) an isolated Linux machine for coding agents.
+# Start over with: orb delete agents && agent-machine
+set -euo pipefail
+
+name=agents
+orb=/Applications/OrbStack.app/Contents/MacOS/bin/orb
+
+if ! "$orb" info "$name" >/dev/null 2>&1; then
+  # No Mac files, no SSH agent, no access to the Mac over the network.
+  "$orb" create --isolated --isolate-network ubuntu:noble "$name"
+fi
+
+"$orb" -m "$name" -u root tee /root/authorized_keys <"$HOME/.ssh/github.pub" >/dev/null
+"$orb" -m "$name" -u root bash -s <<'ROOT'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+cd /
+
+apt-get update -qq
+apt-get install -y -qq curl ca-certificates >/dev/null
+install -d -m 755 /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
+arch=$(dpkg --print-architecture)
+cat >/etc/apt/sources.list.d/agents.list <<EOF
+deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
+deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb stable main
+EOF
+apt-get update -qq
+apt-get install -y -qq \
+  build-essential python3 git jq ripgrep unzip xz-utils lsof procps \
+  openssh-server netcat-openbsd nftables \
+  docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
+  uidmap slirp4netns dbus-user-session mise >/dev/null
+
+# Agents run as this user. It has no sudo, so it can't undo the firewall.
+id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
+# OrbStack's own user has passwordless sudo, so nobody may switch to it.
+for user in $(getent group sudo | cut -d: -f4 | tr , ' ') root; do
+  passwd -q -l "$user"
+done
+
+# OrbStack's isolation still lets machines reach containers on the Mac, so
+# block every private address. The resolver is the one exception.
+cat >/etc/nftables.conf <<'EOF'
+flush ruleset
+table inet agents {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    oif lo accept
+    ct state established,related accept
+    ip daddr 0.250.250.200 meta l4proto { tcp, udp } th dport 53 accept
+    udp dport 67 accept
+    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
+    ip6 daddr fc00::/7 meta l4proto != ipv6-icmp reject
+  }
+}
+EOF
+systemctl enable -q nftables
+systemctl restart nftables
+
+# Root's Docker would give agents root. They get their own below.
+systemctl disable -q --now docker.socket docker containerd
+
+# SSH only listens inside the machine. The Mac gets in through `orb`.
+cat >/etc/ssh/sshd_config.d/agents.conf <<'EOF'
+ListenAddress 127.0.0.1
+AllowUsers agent
+PasswordAuthentication no
+EOF
+systemctl disable -q --now ssh.socket
+systemctl enable -q ssh
+systemctl restart ssh
+install -d -m 700 -o agent -g agent /home/agent/.ssh
+install -m 600 -o agent -g agent /root/authorized_keys /home/agent/.ssh/authorized_keys
+
+cat >/etc/profile.d/agents.sh <<'EOF'
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
+export MISE_TRUSTED_CONFIG_PATHS="$HOME"
+EOF
+loginctl enable-linger agent
+ROOT
+
+"$orb" -m "$name" -u agent -w /home/agent bash -ls <<'AGENT'
+set -euo pipefail
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+
+git config --global user.name 'Antoni Kępiński'
+git config --global user.email '22645979+xxczaki@users.noreply.github.com'
+git config --global init.defaultBranch main
+git config --global pull.rebase true
+
+# Signs commits with a key that only exists here. My main key can also push to
+# GitHub, so it stays in 1Password.
+[ -f ~/.ssh/signing ] || ssh-keygen -q -t ed25519 -N '' -C agents -f ~/.ssh/signing
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/signing.pub
+git config --global commit.gpgsign true
+
+dockerd-rootless-setuptool.sh install >/dev/null 2>&1
+mise settings idiomatic_version_file_enable_tools=node
+mise use -g -y node@lts pnpm gh npm:node-gyp claude codex
+claude --version
+codex --version
+docker info --format 'Docker {{.ServerVersion}}, rootless'
+AGENT
+
+echo "Ready. Log in with: ssh -t $name 'claude auth login; codex login --device-auth; gh auth login'"
+echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
+"$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub

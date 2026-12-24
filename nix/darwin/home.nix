@@ -19,6 +19,8 @@ let
 
   oomGuard = pkgs.writeShellScriptBin "oom-guard" (builtins.readFile ./oom-guard.sh);
 
+  agentMachine = pkgs.writeShellScriptBin "agent-machine" (builtins.readFile ./agent-machine.sh);
+
   # The agent starts through this fixed path instead of a /nix/store path, so
   # macOS shows a readable name under Login Items and doesn't register a new
   # background item (and notify) every time a script changes.
@@ -49,7 +51,7 @@ in
     ".claude/settings.json" = copy ".claude/settings.json";
     ".config/1Password/ssh/agent.toml" = copy ".config/1Password/ssh/agent.toml";
     # OrbStack, locked down: no admin helper, no direct network route to
-    # container IPs, ports on localhost only, and at most 4 GB of memory.
+    # container IPs, ports on localhost only, and at most 12 GB of memory.
     ".orbstack/vmconfig.json" = copy ".orbstack/vmconfig.json";
     # Containers can't gain extra privileges through setuid programs.
     ".orbstack/config/docker.json" = copy ".orbstack/config/docker.json";
@@ -158,7 +160,10 @@ in
     "codex/config.toml".source = ../../etc/codex/config.toml;
   };
 
-  environment.systemPackages = [ oomGuard ];
+  environment.systemPackages = [
+    agentMachine
+    oomGuard
+  ];
 
   launchd.user.agents = {
     oom-guard.serviceConfig = {

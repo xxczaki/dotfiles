@@ -2,7 +2,7 @@
 	"docker.expose_ports_to_lan": false,
 	"machines.expose_ports_to_lan": false,
 	"machines.forward_ports": false,
-	"memory_mib": 4096,
+	"memory_mib": 12288,
 	"network.https": false,
 	"network_bridge": false,
 	"setup.use_admin": false
