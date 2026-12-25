@@ -7,10 +7,10 @@
 Everything is applied with one command:
 
 ```
-sudo darwin-rebuild switch
+rebuild
 ```
 
-It finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config maintains) and builds the configuration named after the Mac's `LocalHostName`.
+This fish function pulls the latest changes and runs `sudo darwin-rebuild switch`, which finds this repo through `/etc/nix-darwin/flake.nix` (a symlink the config maintains) and builds the configuration named after the Mac's `LocalHostName`.
 
 - `nix/darwin/default.nix`: Nix itself, Touch ID sudo, hostname.
 - `nix/darwin/homebrew.nix`: Homebrew taps, formulae and casks. Apps the work MDM installs and updates are left out on purpose.

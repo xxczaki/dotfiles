@@ -16,3 +16,8 @@ mise activate fish | source
 
 # Aliases
 alias cat='bat --paging=never'
+
+# Pulls first, so a rebuild always applies the latest merged config.
+function rebuild
+    git -C ~/dev/dotfiles pull --ff-only; and sudo darwin-rebuild switch
+end
