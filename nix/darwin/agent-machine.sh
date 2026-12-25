@@ -12,7 +12,7 @@ if ! "$orb" info "$name" >/dev/null 2>&1; then
 fi
 
 "$orb" -m "$name" -u root tee /root/authorized_keys <"$HOME/.ssh/github.pub" >/dev/null
-"$orb" -m "$name" -u root bash -s <<'ROOT'
+"$orb" -m "$name" -u root bash -s -- "$(tailscale ip -4)" "$(tailscale ip -6)" <<'ROOT'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 cd /
@@ -24,17 +24,19 @@ add-apt-repository -y -n ppa:git-core/ppa >/dev/null
 install -d -m 755 /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg -o /etc/apt/keyrings/tailscale.gpg
 arch=$(dpkg --print-architecture)
 cat >/etc/apt/sources.list.d/agents.list <<EOF
 deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
 deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb stable main
+deb [arch=$arch signed-by=/etc/apt/keyrings/tailscale.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main
 EOF
 apt-get update -qq
 apt-get install -y -qq \
   build-essential python3 git jq ripgrep unzip xz-utils lsof procps \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
-  uidmap slirp4netns dbus-user-session mise >/dev/null
+  uidmap slirp4netns dbus-user-session mise tailscale >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -44,13 +46,17 @@ for user in $(getent group sudo | cut -d: -f4 | tr , ' ') root; do
 done
 
 # OrbStack's isolation still lets machines reach containers on the Mac, so
-# block every private address. The resolver is the one exception.
-cat >/etc/nftables.conf <<'EOF'
+# block every private address except the resolver. Tailscale can reach
+# everything but the Mac.
+cat >/etc/nftables.conf <<EOF
 flush ruleset
 table inet agents {
   chain output {
     type filter hook output priority 0; policy accept;
     oif lo accept
+    ip daddr $1 reject
+    ip6 daddr $2 reject
+    oifname "tailscale0" accept
     ct state established,related accept
     ip daddr 0.250.250.200 meta l4proto { tcp, udp } th dport 53 accept
     udp dport 67 accept
@@ -60,7 +66,8 @@ table inet agents {
 }
 EOF
 systemctl enable -q nftables
-systemctl restart nftables
+# Restarting the firewall also clears Tailscale's own rules.
+systemctl restart nftables tailscaled
 
 # Root's Docker would give agents root. They get their own below.
 systemctl disable -q --now docker.socket docker containerd
@@ -109,7 +116,7 @@ mkdir -p ~/.claude
 
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
-mise use -g -y node@lts pnpm gh npm:node-gyp claude codex
+mise use -g -y node@lts pnpm gh npm:node-gyp kubectl claude codex
 claude --version
 codex --version
 docker info --format 'Docker {{.ServerVersion}}, rootless'
@@ -117,5 +124,7 @@ AGENT
 
 echo "Ready. Log in with (the port lets the browser reach Codex):"
 echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh auth login -p https -w && gh auth setup-git'"
+echo "  $orb -m $name -u root tailscale up --hostname=$name --accept-routes"
+echo "  ssh $name tailscale configure kubeconfig tailscale-operator"
 echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
 "$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
