@@ -50,7 +50,7 @@
     ]
   },
   "sandbox": {
-    "enabled": true,
+    "enabled": false,
     "failIfUnavailable": true,
     "filesystem": {
       "denyRead": [

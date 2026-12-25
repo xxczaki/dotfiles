@@ -154,12 +154,6 @@ in
     '';
   };
 
-  # Sandbox rules for Codex. Claude's are in home/.claude/settings.json.
-  environment.etc = {
-    "codex/requirements.toml".source = ../../etc/codex/requirements.toml;
-    "codex/config.toml".source = ../../etc/codex/config.toml;
-  };
-
   environment.systemPackages = [
     agentMachine
     oomGuard
