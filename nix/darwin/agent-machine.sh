@@ -25,18 +25,21 @@ install -d -m 755 /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
 curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg -o /etc/apt/keyrings/tailscale.gpg
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o /etc/apt/keyrings/google-cloud.asc
 arch=$(dpkg --print-architecture)
 cat >/etc/apt/sources.list.d/agents.list <<EOF
 deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
 deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb stable main
 deb [arch=$arch signed-by=/etc/apt/keyrings/tailscale.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main
+deb [arch=$arch signed-by=/etc/apt/keyrings/google-cloud.asc] https://packages.cloud.google.com/apt cloud-sdk main
 EOF
 apt-get update -qq
 apt-get install -y -qq \
   build-essential python3 git jq ripgrep unzip xz-utils lsof procps \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
-  uidmap slirp4netns dbus-user-session mise tailscale >/dev/null
+  uidmap slirp4netns dbus-user-session mise tailscale \
+  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -126,5 +129,6 @@ echo "Ready. Log in with (the port lets the browser reach Codex):"
 echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh auth login -p https -w && gh auth setup-git'"
 echo "  $orb -m $name -u root tailscale up --hostname=$name --accept-routes"
 echo "  ssh $name tailscale configure kubeconfig tailscale-operator"
+echo "  ssh -t $name gcloud auth login --update-adc --no-launch-browser"
 echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
 "$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
