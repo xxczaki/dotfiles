@@ -38,7 +38,9 @@
       "com.apple.springing.delay" = 0.0;
     };
 
-    # No "downloaded from the internet" prompt
+    # No "downloaded from the internet" prompt. Off on purpose, for development.
+    # Chrome and Homebrew tag their downloads anyway, so Gatekeeper still
+    # checks those.
     LaunchServices.LSQuarantine = false;
 
     trackpad.Clicking = false;
@@ -115,6 +117,8 @@
         DSDontWriteNetworkStores = true;
         DSDontWriteUSBStores = true;
       };
+      # Off on purpose: this only skips the checksum that catches corrupt
+      # images. Gatekeeper checks the apps inside separately.
       "com.apple.frameworks.diskimages" = {
         skip-verify = true;
         skip-verify-locked = true;

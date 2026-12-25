@@ -4,8 +4,10 @@
     enable = true;
 
     onActivation = {
-      autoUpdate = false;
-      upgrade = false;
+      # Every rebuild also upgrades formulae and casks. Casks that update
+      # themselves are skipped unless marked greedy.
+      autoUpdate = true;
+      upgrade = true;
       # Remove formulae/casks not listed here. Never "zap": it also deletes
       # app data.
       cleanup = "uninstall";
@@ -14,7 +16,6 @@
     taps = [ "hashicorp/tap" ];
 
     # Most CLI tools come from nixpkgs (packages.nix). What stays here:
-    # - ansible: brew's is the full community bundle; nixpkgs' is ansible-core
     # - telnet: nixpkgs only has it in inetutils, which would shadow macOS
     #   ping/ifconfig/hostname
     # - terraform: unfree in nixpkgs, so not in the binary cache; HashiCorp's
@@ -24,7 +25,6 @@
     # - python@3.12 + setuptools: build dependencies; cocoapods: Xcode
     # - watchman: runs its own LaunchAgent; fish + fisher: login shell
     brews = [
-      "ansible"
       "cocoapods"
       "fish"
       "fisher"
@@ -45,7 +45,11 @@
       "chatgpt"
       "cleanshot"
       "discord"
-      "gcloud-cli"
+      # Only updates itself when asked to.
+      {
+        name = "gcloud-cli";
+        greedy = true;
+      }
       "ghostty"
       "orbstack"
       "sf-symbols"
@@ -54,8 +58,11 @@
       "t3-code"
       "tailscale-app"
       "wifi-explorer"
-      "wifiman"
-      "zoom"
+      # Its own updater needs a root daemon, which is blocked in Login Items.
+      {
+        name = "zoom";
+        greedy = true;
+      }
       "zulu@17"
     ];
   };

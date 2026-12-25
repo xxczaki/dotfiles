@@ -33,6 +33,10 @@
 
   time.timeZone = "Europe/Berlin";
 
+  # No SSH into this Mac. launchd starts sshd on demand, so "sshd isn't
+  # running" doesn't mean it's off.
+  services.openssh.enable = false;
+
   # Touch ID for sudo
   security.pam.services.sudo_local.touchIdAuth = true;
 

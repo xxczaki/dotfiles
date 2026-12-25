@@ -17,7 +17,11 @@ mise activate fish | source
 # Aliases
 alias cat='bat --paging=never'
 
-# Pulls first, so a rebuild always applies the latest merged config.
+# Pulls first, so a rebuild always applies the latest merged config. Shows what
+# is new before sudo asks: whatever is on main runs as root.
 function rebuild
-    git -C ~/dev/dotfiles pull --ff-only; and sudo darwin-rebuild switch
+    git -C ~/dev/dotfiles fetch
+    and git -C ~/dev/dotfiles diff 'HEAD...@{upstream}'
+    and git -C ~/dev/dotfiles pull --ff-only
+    and sudo darwin-rebuild switch
 end
