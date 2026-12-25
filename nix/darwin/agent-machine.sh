@@ -18,7 +18,9 @@ export DEBIAN_FRONTEND=noninteractive
 cd /
 
 apt-get update -qq
-apt-get install -y -qq curl ca-certificates >/dev/null
+apt-get install -y -qq curl ca-certificates software-properties-common >/dev/null
+# Ubuntu's Git is too old to keep GitHub's expiring tokens out of its cache.
+add-apt-repository -y -n ppa:git-core/ppa >/dev/null
 install -d -m 755 /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
@@ -99,6 +101,12 @@ git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/signing.pub
 git config --global commit.gpgsign true
 
+# Lets Claude use Chrome on the Mac. T3 Code only turns this on by itself when
+# Chrome is on the same machine.
+mkdir -p ~/.claude
+[ -f ~/.claude/settings.json ] ||
+  echo '{ "env": { "CLAUDE_CODE_ENABLE_CFC": "1" } }' >~/.claude/settings.json
+
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
 mise use -g -y node@lts pnpm gh npm:node-gyp claude codex
@@ -107,6 +115,7 @@ codex --version
 docker info --format 'Docker {{.ServerVersion}}, rootless'
 AGENT
 
-echo "Ready. Log in with: ssh -t $name 'claude auth login; codex login --device-auth; gh auth login'"
+echo "Ready. Log in with (the port lets the browser reach Codex):"
+echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh auth login -p https -w && gh auth setup-git'"
 echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
 "$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub

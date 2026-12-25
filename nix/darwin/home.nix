@@ -51,7 +51,7 @@ in
     ".claude/settings.json" = copy ".claude/settings.json";
     ".config/1Password/ssh/agent.toml" = copy ".config/1Password/ssh/agent.toml";
     # OrbStack, locked down: no admin helper, no direct network route to
-    # container IPs, ports on localhost only, and at most 12 GB of memory.
+    # container IPs, ports on localhost only, and at most 20 GB of memory.
     ".orbstack/vmconfig.json" = copy ".orbstack/vmconfig.json";
     # Containers can't gain extra privileges through setuid programs.
     ".orbstack/config/docker.json" = copy ".orbstack/config/docker.json";
