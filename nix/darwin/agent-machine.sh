@@ -18,7 +18,9 @@ export DEBIAN_FRONTEND=noninteractive
 cd /
 
 apt-get update -qq
-apt-get install -y -qq curl ca-certificates >/dev/null
+apt-get install -y -qq curl ca-certificates software-properties-common >/dev/null
+# Ubuntu's Git is too old to keep GitHub's expiring tokens out of its cache.
+add-apt-repository -y -n ppa:git-core/ppa >/dev/null
 install -d -m 755 /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
@@ -33,6 +35,11 @@ apt-get install -y -qq \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
   uidmap slirp4netns dbus-user-session mise >/dev/null
+# T3 Code's browser doesn't start without these.
+apt-get install -y -qq \
+  libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libgbm1 \
+  libnspr4 libnss3 libxcomposite1 libxdamage1 libxfixes3 libxkbcommon0 \
+  libxrandr2 fonts-liberation >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -107,6 +114,7 @@ codex --version
 docker info --format 'Docker {{.ServerVersion}}, rootless'
 AGENT
 
-echo "Ready. Log in with: ssh -t $name 'claude auth login; codex login --device-auth; gh auth login'"
+echo "Ready. Log in with (the port lets the browser reach Codex):"
+echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh auth login -p https -w && gh auth setup-git'"
 echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
 "$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
