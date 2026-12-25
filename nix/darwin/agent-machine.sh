@@ -35,11 +35,6 @@ apt-get install -y -qq \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
   uidmap slirp4netns dbus-user-session mise >/dev/null
-# T3 Code's browser doesn't start without these.
-apt-get install -y -qq \
-  libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libgbm1 \
-  libnspr4 libnss3 libxcomposite1 libxdamage1 libxfixes3 libxkbcommon0 \
-  libxrandr2 fonts-liberation >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -105,6 +100,12 @@ git config --global pull.rebase true
 git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/signing.pub
 git config --global commit.gpgsign true
+
+# Lets Claude use Chrome on the Mac. T3 Code only turns this on by itself when
+# Chrome is on the same machine.
+mkdir -p ~/.claude
+[ -f ~/.claude/settings.json ] ||
+  echo '{ "env": { "CLAUDE_CODE_ENABLE_CFC": "1" } }' >~/.claude/settings.json
 
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
