@@ -26,12 +26,14 @@ curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/doc
 curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
 curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg -o /etc/apt/keyrings/tailscale.gpg
 curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o /etc/apt/keyrings/google-cloud.asc
+curl -fsSL https://downloads.1password.com/linux/keys/1password.asc -o /etc/apt/keyrings/1password.asc
 arch=$(dpkg --print-architecture)
 cat >/etc/apt/sources.list.d/agents.list <<EOF
 deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
 deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb stable main
 deb [arch=$arch signed-by=/etc/apt/keyrings/tailscale.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main
 deb [arch=$arch signed-by=/etc/apt/keyrings/google-cloud.asc] https://packages.cloud.google.com/apt cloud-sdk main
+deb [arch=$arch signed-by=/etc/apt/keyrings/1password.asc] https://downloads.1password.com/linux/debian/$arch stable main
 EOF
 apt-get update -qq
 apt-get install -y -qq \
@@ -39,7 +41,7 @@ apt-get install -y -qq \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
   uidmap slirp4netns dbus-user-session mise tailscale \
-  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin >/dev/null
+  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin 1password-cli >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -149,6 +151,34 @@ edit_json ~/.claude/settings.json '
 # Stops T3 Code from asking to compact idle threads.
 edit_json ~/.t3/userdata/settings.json '.idleCompaction = "off"'
 
+# Signs `op` in with a token that only opens the Agents vault. The token stays
+# out of the environment, so other programs don't get it by default.
+mkdir -p ~/.local/bin
+cat >~/.local/bin/op <<'EOF'
+#!/bin/sh
+OP_SERVICE_ACCOUNT_TOKEN=$(cat "$HOME/.config/op/agents-token") exec /usr/bin/op "$@"
+EOF
+chmod 755 ~/.local/bin/op
+rm -rf ~/.local/lib/op
+
+# Tells agents what they can and can't do here. Edit it in this script, because
+# every run overwrites it.
+mkdir -p ~/.claude ~/.codex
+tee ~/.claude/CLAUDE.md >~/.codex/AGENTS.md <<'EOF'
+# This machine
+
+`agents` is an isolated Linux machine for coding agents, running on my Mac. `nix/darwin/agent-machine.sh` in xxczaki/dotfiles sets it up (`~/dev/dotfiles` on the Mac, `~/dotfiles` here). Make lasting changes there in a PR. I apply them by running `agent-machine` on the Mac.
+
+Do as much as you can yourself. If some steps are only possible for me, finish everything else first, then give me all of them in one list.
+
+- **Limits:** you have no `sudo` and can't reach the Mac's files, commands, clipboard, or SSH keys. That's on purpose, so don't look for a way around it.
+- **1Password:** `op` only opens the `Agents` vault, where you can read and write. Manage development secrets there yourself, and start apps with `op run --env-file=.env -- <command>`. Never print secret values.
+- **Secrets only I have:** ask for them once through the private secret card and save them in the `Agents` vault. Production secrets don't belong there.
+- **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Give me one command that does everything. My shell on the Mac is fish.
+- **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
+- **Accounts:** GitHub, Google Cloud, and Chrome act as me. Chrome is my own browser on the Mac.
+EOF
+
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
 mise use -g -y node@lts pnpm gh npm:node-gyp kubectl claude codex
@@ -162,5 +192,6 @@ echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh 
 echo "  $orb -m $name -u root tailscale up --hostname=$name --accept-routes --advertise-tags=tag:agents"
 echo "  ssh $name tailscale configure kubeconfig tailscale-operator"
 echo "  ssh -L 8085:localhost:8085 $name DISPLAY=:0 BROWSER=echo gcloud auth login --update-adc"
+echo "  ssh $name 'umask 077; mkdir -p ~/.config/op; cat >~/.config/op/agents-token' (paste a token from: op service-account create $name --vault Agents:read_items,write_items; then press Enter and Ctrl+D)"
 echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
 "$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
