@@ -19,9 +19,12 @@ alias cat='bat --paging=never'
 
 # Pulls first, so a rebuild always applies the latest merged config. Shows what
 # is new before sudo asks: whatever is on main runs as root.
+# The rebuild only upgrades the formulae listed in homebrew.nix, so brew upgrade
+# catches up their dependencies.
 function rebuild
     git -C ~/dev/dotfiles fetch
     and git -C ~/dev/dotfiles diff 'HEAD...@{upstream}'
     and git -C ~/dev/dotfiles pull --ff-only
     and sudo darwin-rebuild switch
+    and brew upgrade --formula --yes
 end

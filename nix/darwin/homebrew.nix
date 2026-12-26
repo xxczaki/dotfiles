@@ -4,8 +4,8 @@
     enable = true;
 
     onActivation = {
-      # Every rebuild also upgrades formulae and casks. Casks that update
-      # themselves are skipped unless marked greedy.
+      # Every rebuild also upgrades the formulae and casks below. Casks that
+      # update themselves are skipped unless marked greedy.
       autoUpdate = true;
       upgrade = true;
       # Remove formulae/casks not listed here. Never "zap": it also deletes
