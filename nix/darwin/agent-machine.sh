@@ -130,11 +130,24 @@ git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/signing.pub
 git config --global commit.gpgsign true
 
+# Changes a JSON file with jq and keeps the rest of its settings.
+edit_json() {
+  local file=$1 tmp
+  mkdir -p "$(dirname "$file")"
+  [ -e "$file" ] || echo '{}' >"$file"
+  tmp=$(mktemp "$file.XXXXXX")
+  jq -e "$2" "$file" >"$tmp" || { rm -f "$tmp"; return 1; }
+  if cmp -s "$tmp" "$file"; then rm -f "$tmp"; else mv "$tmp" "$file"; fi
+}
+
 # Lets Claude use Chrome on the Mac. T3 Code only turns this on by itself when
-# Chrome is on the same machine.
-mkdir -p ~/.claude
-[ -f ~/.claude/settings.json ] ||
-  echo '{ "env": { "CLAUDE_CODE_ENABLE_CFC": "1" } }' >~/.claude/settings.json
+# Chrome is on the same machine. The compaction limit matches the Mac's.
+edit_json ~/.claude/settings.json '
+  .env.CLAUDE_CODE_ENABLE_CFC = "1"
+  | .modelSettings["claude-opus-5-6"].autoCompactWindow = 600000
+'
+# Stops T3 Code from asking to compact idle threads.
+edit_json ~/.t3/userdata/settings.json '.idleCompaction = "off"'
 
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
 mise settings idiomatic_version_file_enable_tools=node
