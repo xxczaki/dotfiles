@@ -58,11 +58,6 @@
       "t3-code"
       "tailscale-app"
       "wifi-explorer"
-      # Its own updater needs a root daemon, which is blocked in Login Items.
-      {
-        name = "zoom";
-        greedy = true;
-      }
       "zulu@17"
     ];
   };
