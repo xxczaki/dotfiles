@@ -72,6 +72,25 @@ systemctl enable -q nftables
 # Restarting the firewall also clears Tailscale's own rules.
 systemctl restart nftables tailscaled
 
+# OrbStack 2.3.1 covers parts of /proc and /sys, and then rootless containers
+# can't start. Clean copies that only root can open fix that.
+# https://github.com/orbstack/orbstack/issues/2869
+for mount in proc:rw sysfs:ro; do
+  type=${mount%:*}
+  cat >"/etc/systemd/system/root-$type.mount" <<EOF
+[Mount]
+What=$type
+Where=/root/$type
+Type=$type
+Options=${mount#*:},nosuid,nodev,noexec
+[Install]
+WantedBy=local-fs.target
+EOF
+done
+systemctl daemon-reload
+systemctl enable -q root-proc.mount root-sysfs.mount
+systemctl restart root-proc.mount root-sysfs.mount
+
 # Root's Docker would give agents root. They get their own below.
 systemctl disable -q --now docker.socket docker containerd
 
