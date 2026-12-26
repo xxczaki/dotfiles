@@ -88,13 +88,15 @@ in
 
     # Keep T3's preview tools out of agent sessions. Claude opts into Chrome
     # explicitly because T3 stops enabling it when browser access is off.
-    t3-browser = ''
+    # Also stop T3 from asking to compact idle threads.
+    t3-settings = ''
       f="$HOME/.t3/userdata/settings.json"
       mkdir -p "$(dirname "$f")" || exit 1
       [ -e "$f" ] || printf '{}\n' > "$f"
       tmp=$(mktemp "$f.XXXXXX") || exit 1
       jq -e '
         .enableAgentBrowserAccess = false
+        | .idleCompaction = "off"
         | .providerInstances.claudeAgent.driver //= "claudeAgent"
         | .providerInstances.claudeAgent.config.launchArgs |= (
             (. // "")
