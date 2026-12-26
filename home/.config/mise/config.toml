@@ -4,3 +4,5 @@ node = "lts"
 
 [settings]
 idiomatic_version_file = true
+# Same wait as npm, pnpm, uv and pip. mise's own default is 24 hours.
+minimum_release_age = "4d"

@@ -38,9 +38,6 @@
       "com.apple.springing.delay" = 0.0;
     };
 
-    # No "downloaded from the internet" prompt
-    LaunchServices.LSQuarantine = false;
-
     trackpad.Clicking = false;
 
     screencapture = {
@@ -116,9 +113,6 @@
         DSDontWriteUSBStores = true;
       };
       "com.apple.frameworks.diskimages" = {
-        skip-verify = true;
-        skip-verify-locked = true;
-        skip-verify-remote = true;
         auto-open-ro-root = true;
         auto-open-rw-root = true;
       };
