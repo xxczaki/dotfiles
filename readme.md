@@ -19,7 +19,7 @@ This fish function pulls the latest changes and runs `sudo darwin-rebuild switch
 - `nix/darwin/home.nix` + `home/`: dotfiles and background jobs.
   - Most dotfiles are read-only links into the Nix store: edit them in `home/`, commit, rebuild.
   - Files apps rewrite (Claude, 1Password SSH agent, OrbStack) are writable copies. A rebuild won't overwrite one you changed; it warns instead.
-  - For files an app owns entirely (gh, Codex), the rebuild only sets the specific options I care about and leaves the rest alone.
+  - For files an app owns entirely (Codex, T3 Code), the rebuild only sets the specific options I care about and leaves the rest alone.
 
 Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That way, malware running as my user can't use a daemon bug to get root without a password prompt. It's also why there's no home-manager: it needs the daemon while running as my user.
 
