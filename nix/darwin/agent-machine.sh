@@ -50,9 +50,9 @@ for user in $(getent group sudo | cut -d: -f4 | tr , ' ') root; do
   passwd -q -l "$user"
 done
 
-# OrbStack's isolation still lets machines reach containers on the Mac, so
-# block every private address except the resolver. Tailscale can reach
-# everything but the Mac.
+# OrbStack's isolation still lets machines reach my local network, so block
+# every private address except the resolver. Tailscale can reach everything but
+# the Mac.
 cat >/etc/nftables.conf <<EOF
 flush ruleset
 table inet agents {
