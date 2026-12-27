@@ -130,11 +130,6 @@ in
       rm -f "$tmp"
     '';
 
-    # Short-lived gh OAuth tokens. gh owns config.yml, so set just this key.
-    gh-expiring-credentials = ''
-      ${pkgs.gh}/bin/gh config set expiring_credentials enabled
-    '';
-
     # Keep Codex login and MCP OAuth tokens in Keychain. Codex owns the
     # rest of config.toml, so only replace these two top-level settings.
     codex-keyring = ''
