@@ -50,9 +50,9 @@ for user in $(getent group sudo | cut -d: -f4 | tr , ' ') root; do
   passwd -q -l "$user"
 done
 
-# OrbStack's isolation still lets machines reach my local network, so block
-# every private address except the resolver. Tailscale can reach everything but
-# the Mac.
+# OrbStack's isolation covers the Mac and its containers, but machines can still
+# reach my local network, and my tailnet as the Mac. Block both, so the only way
+# in is the machine's own Tailscale, which can reach everything but the Mac.
 cat >/etc/nftables.conf <<EOF
 flush ruleset
 table inet agents {
@@ -63,9 +63,8 @@ table inet agents {
     ip6 daddr $2 reject
     oifname "tailscale0" accept
     ct state established,related accept
-    ip daddr 0.250.250.200 meta l4proto { tcp, udp } th dport 53 accept
     udp dport 67 accept
-    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
+    ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
     ip6 daddr fc00::/7 meta l4proto != ipv6-icmp reject
   }
 }
