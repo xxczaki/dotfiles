@@ -21,10 +21,21 @@ alias cat='bat --paging=never'
 # is new before sudo asks: whatever is on main runs as root.
 # The rebuild only upgrades the formulae listed in homebrew.nix, so brew upgrade
 # catches up their dependencies.
+# The agent machine is only updated when its script changed, because that briefly
+# disconnects it from Tailscale. If the update fails, the next rebuild tries again.
 function rebuild
     git -C ~/dev/dotfiles fetch
     and git -C ~/dev/dotfiles diff 'HEAD...@{upstream}'
     and git -C ~/dev/dotfiles pull --ff-only
     and sudo darwin-rebuild switch
     and brew upgrade --formula --yes
+    or return
+
+    set -l script ~/dev/dotfiles/nix/darwin/agent-machine.sh
+    set -l applied ~/.local/state/agent-machine.sh
+    if not cmp -s $script $applied
+        agent-machine
+        and mkdir -p ~/.local/state
+        and cp $script $applied
+    end
 end
