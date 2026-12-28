@@ -174,12 +174,3 @@ claude --version
 codex --version
 docker info --format 'Docker {{.ServerVersion}}, rootless'
 AGENT
-
-echo "Ready. Log in with (the ports let the browser reach Codex and gcloud):"
-echo "  ssh -t -L 1455:127.0.0.1:1455 $name 'claude auth login; codex login; gh auth login -p https -w -s workflow && gh auth setup-git'"
-echo "  $orb -m $name -u root tailscale up --hostname=$name --accept-routes --advertise-tags=tag:agents"
-echo "  ssh $name tailscale configure kubeconfig tailscale-operator"
-echo "  ssh -L 8085:localhost:8085 $name DISPLAY=:0 BROWSER=echo gcloud auth login --update-adc"
-echo "  ssh $name 'umask 077; mkdir -p ~/.config/op; cat >~/.config/op/agents-token' (paste a token from: op service-account create $name --vault Agents:read_items,write_items; then press Enter and Ctrl+D)"
-echo "Add this as a signing key (not an authentication key) on https://github.com/settings/ssh/new:"
-"$orb" -m "$name" -u agent cat /home/agent/.ssh/signing.pub
