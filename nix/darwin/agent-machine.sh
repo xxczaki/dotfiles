@@ -53,6 +53,12 @@ done
 # OrbStack's isolation covers the Mac and its containers, but machines can still
 # reach my local network, and my tailnet as the Mac. Block both, so the only way
 # in is the machine's own Tailscale, which can reach everything but the Mac.
+#
+# Tailscale itself may send to my local network, so it can connect to my homelab
+# directly instead of through a relay. It runs as root, and agents can't.
+#
+# Devices at home also have public IPv6 addresses. They change, so all of Deutsche
+# Telekom's range is blocked.
 cat >/etc/nftables.conf <<EOF
 flush ruleset
 table inet agents {
@@ -64,8 +70,10 @@ table inet agents {
     oifname "tailscale0" accept
     ct state established,related accept
     udp dport 67 accept
+    meta skuid 0 udp sport 41641 accept
     ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
     ip6 daddr fc00::/7 meta l4proto != ipv6-icmp reject
+    ip6 daddr 2003::/19 reject
   }
 }
 EOF
