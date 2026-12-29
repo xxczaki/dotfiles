@@ -37,7 +37,6 @@ in
     ".config/mise/config.toml" = link ".config/mise/config.toml";
     # Minimum release age for packages (supply-chain hardening)
     ".config/uv/uv.toml" = link ".config/uv/uv.toml";
-    ".default-npm-packages" = link ".default-npm-packages";
     ".gitconfig" = link ".gitconfig";
     ".hushlogin" = link ".hushlogin";
     ".ssh/config" = link ".ssh/config";
@@ -79,6 +78,19 @@ in
           echo "Another skill already exists at $target" >&2
           exit 1
         fi
+        if [ ! -f "$file" ] || ! grep -Fxq "$rule" "$file"; then
+          if [ -s "$file" ]; then printf '\n' >> "$file" || exit 1; fi
+          printf '%s\n' "$rule" >> "$file" || exit 1
+        fi
+      done
+    '';
+
+    # Keep agents from filling up npx caches and installing global packages.
+    # Claude's settings also block the common global install commands.
+    npm-packages = ''
+      rule='For npm packages, use `pnpm exec` for tools the project already has and `pnpm dlx` for one-off tools, not `npx`. If a project uses another package manager, use that one. Never install packages globally or run `corepack enable`: global tools are declared in ~/dev/dotfiles (nixpkgs first, then mise), and mise provides Node and pnpm.'
+      for file in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
+        mkdir -p "$(dirname "$file")" || exit 1
         if [ ! -f "$file" ] || ! grep -Fxq "$rule" "$file"; then
           if [ -s "$file" ]; then printf '\n' >> "$file" || exit 1; fi
           printf '%s\n' "$rule" >> "$file" || exit 1
