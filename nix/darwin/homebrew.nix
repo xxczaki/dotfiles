@@ -51,6 +51,7 @@
         greedy = true;
       }
       "ghostty"
+      "grok-bot"
       "orbstack"
       "sf-symbols"
       "spotify"
