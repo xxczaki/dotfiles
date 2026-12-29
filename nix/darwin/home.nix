@@ -21,8 +21,6 @@ let
 
   agentMachine = pkgs.writeShellScriptBin "agent-machine" (builtins.readFile ./agent-machine.sh);
 
-  agentDoppler = pkgs.writeShellScriptBin "agent-doppler" (builtins.readFile ./agent-doppler.sh);
-
   # The agent starts through this fixed path instead of a /nix/store path, so
   # macOS shows a readable name under Login Items and doesn't register a new
   # background item (and notify) every time a script changes.
@@ -166,26 +164,11 @@ in
   };
 
   environment.systemPackages = [
-    agentDoppler
     agentMachine
     oomGuard
   ];
 
   launchd.user.agents = {
-    # Unlike StartInterval, this also runs right after the Mac wakes up.
-    agent-doppler.serviceConfig = {
-      ProgramArguments = [ (bin "agent-doppler") ];
-      RunAtLoad = true;
-      StartCalendarInterval = map (Minute: { inherit Minute; }) [
-        0
-        10
-        20
-        30
-        40
-        50
-      ];
-      StandardErrorPath = "${home}/Library/Logs/agent-doppler.log";
-    };
     oom-guard.serviceConfig = {
       ProgramArguments = [ (bin "oom-guard") ];
       RunAtLoad = true;
