@@ -157,12 +157,19 @@ tee ~/.claude/CLAUDE.md >~/.codex/AGENTS.md <<'EOF'
 
 `agents` is an isolated Linux machine for coding agents, running on my Mac. `nix/darwin/agent-machine.sh` in xxczaki/dotfiles sets it up (`~/dev/dotfiles` on the Mac, `~/dotfiles` here). Make lasting changes there in a PR. I apply them by running `agent-machine` on the Mac.
 
-Do as much as you can yourself. If some steps are only possible for me, finish everything else first, then give me all of them in one list.
+Do as much as you can yourself. If part of a task needs the Mac, say so early, finish the rest, then end with a prompt link to a new chat there (see below). Don't give me steps to run or a prompt to paste. Only list what no agent can do, such as touching a security key.
 
 - **Limits:** you have no `sudo` and can't reach the Mac's files, commands, clipboard, or SSH keys. That's on purpose, so don't look for a way around it.
 - **1Password:** `op` only opens the `Agents` vault, where you can read and write. Manage development secrets there yourself, and start apps with `op run --env-file=.env -- <command>`. Never print secret values.
 - **Secrets only I have:** ask for them once through the private secret card and save them in the `Agents` vault. Production secrets don't belong there.
-- **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Give me one command that does everything. My shell on the Mac is fish.
+- **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Changes there need the Mac.
+- **Work that needs the Mac:** other 1Password vaults, root on the Pi, Mac apps, and Codex with Chrome. Changes to dotfiles don't, because you can open a PR from `~/dotfiles`. Write the prompt to a file and print the link with:
+
+  ```sh
+  jq -rn --arg repo owner/name --rawfile prompt prompt.md '"https://app.t3.codes/new?repo=\($repo)&prompt=\($prompt | @uri)"'
+  ```
+
+  Start the prompt with "If this machine isn't a Mac, stop and tell me", because the link opens wherever I last used that repo. The new chat can't see this one, so include the goal, what's done, and what I approved. The limit is 8,000 characters. The link goes through T3's website, so leave out secrets and customer data.
 - **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
 - **Accounts:** GitHub, Google Cloud, and Chrome act as me. Chrome is my own browser on the Mac.
 EOF
