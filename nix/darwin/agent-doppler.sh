@@ -9,7 +9,7 @@
 set -uo pipefail
 
 # One config per project. Never add staging or production here.
-configs=(kombo-engine/dev kombo-frontends/dev)
+configs=(kombo-engine/dev kombo-frontends/dev kombo-dev-auth-options/default)
 lifetime=4h
 renew_below=$((2 * 60 * 60))
 
