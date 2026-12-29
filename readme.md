@@ -27,6 +27,8 @@ Only root can talk to the Nix daemon, so every Nix command needs `sudo`. That wa
 
 `agent-machine` creates a Linux machine in OrbStack with Docker, Claude Code, and Codex. `rebuild` runs it again whenever the script changes. Agents there have no admin rights and can't reach my files, SSH keys, or containers on the Mac. Tailscale lets them look around my homelab's cluster without changing it, and use its DNS and the Home Assistant API. They sign commits with a separate key that can't push to GitHub, and `op` there only opens a 1Password vault for development secrets. In T3 Code, I add the machine as an SSH environment named `agents`.
 
+Kombo's development secrets come from Doppler. My own Doppler login stays on the Mac, where `agent-doppler` runs every 10 minutes and gives the machine read-only tokens that expire after 4 hours. Each one opens a single development config, and `doppler` there picks the right one by project. If a token is missing or expired, it says so and shows the last error from the Mac. The Mac's log is `~/Library/Logs/agent-doppler.log`.
+
 ### License
 
 MIT

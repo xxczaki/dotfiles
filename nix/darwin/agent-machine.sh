@@ -27,6 +27,7 @@ curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
 curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg -o /etc/apt/keyrings/tailscale.gpg
 curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o /etc/apt/keyrings/google-cloud.asc
 curl -fsSL https://downloads.1password.com/linux/keys/1password.asc -o /etc/apt/keyrings/1password.asc
+curl -fsSL https://packages.doppler.com/public/cli/gpg.DE2A7741A397C129.key -o /etc/apt/keyrings/doppler.asc
 arch=$(dpkg --print-architecture)
 cat >/etc/apt/sources.list.d/agents.list <<EOF
 deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
@@ -34,6 +35,7 @@ deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb s
 deb [arch=$arch signed-by=/etc/apt/keyrings/tailscale.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main
 deb [arch=$arch signed-by=/etc/apt/keyrings/google-cloud.asc] https://packages.cloud.google.com/apt cloud-sdk main
 deb [arch=$arch signed-by=/etc/apt/keyrings/1password.asc] https://downloads.1password.com/linux/debian/$arch stable main
+deb [arch=$arch signed-by=/etc/apt/keyrings/doppler.asc] https://packages.doppler.com/public/cli/deb/debian any-version main
 EOF
 apt-get update -qq
 apt-get install -y -qq \
@@ -41,7 +43,8 @@ apt-get install -y -qq \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
   uidmap slirp4netns dbus-user-session mise tailscale \
-  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin 1password-cli >/dev/null
+  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin 1password-cli \
+  doppler fish >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -149,6 +152,56 @@ EOF
 chmod 755 ~/.local/bin/op
 rm -rf ~/.local/lib/op
 
+# Signs `doppler` in with the token for the project a command is about. A token
+# only opens one project, and Kombo reads from several. `agent-doppler` on the
+# Mac puts them here.
+cat >~/.local/bin/doppler <<'EOF'
+#!/bin/sh
+project='' previous='' command=''
+for arg; do
+  case $previous in -p | --project) project=$arg ;; esac
+  case $arg in
+    --) break ;;
+    --project=*) project=${arg#*=} ;;
+    -*) ;;
+    *) command=${command:-$arg} ;;
+  esac
+  previous=$arg
+done
+
+# These only read or change local settings.
+case $command in '' | configure | help | completion) exec /usr/bin/doppler "$@" ;; esac
+
+: "${project:=${DOPPLER_PROJECT:-$(/usr/bin/doppler configure get project --plain)}}"
+if [ -z "$project" ]; then
+  echo "doppler: no project is set up for this folder. Pass --project." >&2
+  exit 1
+fi
+
+file=/run/user/$(id -u)/doppler/$project
+expires=0 token=''
+[ ! -e "$file" ] || { read -r expires && read -r token; } <"$file"
+if [ "$expires" -le "$(date +%s)" ]; then
+  {
+    if [ "$expires" -gt 0 ]; then
+      echo "doppler: the token for '$project' expired at $(date -d "@$expires" '+%F %T')."
+    else
+      echo "doppler: this machine has no token for '$project'. It only gets kombo-engine and kombo-frontends."
+    fi
+    [ ! -e "$file.error" ] || echo "Last error on the Mac: $(cat "$file.error")"
+    echo "The Mac renews those every 10 minutes. If one is missing for longer, ask the user to run agent-doppler there."
+  } >&2
+  exit 1
+fi
+
+# Keeps the token out of Doppler's own settings file.
+[ "$command" != setup ] || set -- "$@" --no-save-token
+DOPPLER_TOKEN=$token exec /usr/bin/doppler "$@"
+EOF
+chmod 755 ~/.local/bin/doppler
+# Kombo skips Doppler when its settings hold no token, so give it a fake one.
+/usr/bin/doppler configure set token=see-local-bin-doppler --scope / --silent
+
 # Tells agents what they can and can't do here. Edit it in this script, because
 # every run overwrites it.
 mkdir -p ~/.claude ~/.codex
@@ -161,6 +214,7 @@ Do as much as you can yourself. If some steps are only possible for me, finish e
 
 - **Limits:** you have no `sudo` and can't reach the Mac's files, commands, clipboard, or SSH keys. That's on purpose, so don't look for a way around it.
 - **1Password:** `op` only opens the `Agents` vault, where you can read and write. Manage development secrets there yourself, and start apps with `op run --env-file=.env -- <command>`. Never print secret values.
+- **Doppler:** `doppler` can only read `kombo-engine/dev` and `kombo-frontends/dev`. The Mac renews its tokens. If one is missing or expired, the error says why, so pass that on to me. Set up a Kombo checkout once with `fish scripts/setup-doppler.fish`. If its database was made without Doppler, also run `pnpm reset-dev-db` in `apps/engine`.
 - **Secrets only I have:** ask for them once through the private secret card and save them in the `Agents` vault. Production secrets don't belong there.
 - **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Give me one command that does everything. My shell on the Mac is fish.
 - **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
