@@ -28,7 +28,14 @@
       "Read(~/.zsh_history)",
       "Read(~/.local/share/fish/**)",
       "Read(~/Library/Keychains/**)",
-      "Read(~/dev/**/.env)"
+      "Read(~/dev/**/.env)",
+      "Bash(npm install -g *)",
+      "Bash(npm install --global *)",
+      "Bash(npm i -g *)",
+      "Bash(npm i --global *)",
+      "Bash(pnpm add -g *)",
+      "Bash(pnpm add --global *)",
+      "Bash(corepack enable*)"
     ]
   },
   "enabledPlugins": {
