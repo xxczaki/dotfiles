@@ -166,10 +166,10 @@ Do as much as you can yourself. If part of a task needs the Mac, say so early, f
 - **Work that needs the Mac:** other 1Password vaults, root on the Pi, Mac apps, and Codex with Chrome. Changes to dotfiles don't, because you can open a PR from `~/dotfiles`. Write the prompt to a file and print the link with:
 
   ```sh
-  jq -rn --arg repo owner/name --rawfile prompt prompt.md '"https://app.t3.codes/new?repo=\($repo)&prompt=\($prompt | @uri)"'
+  jq -rn --rawfile prompt prompt.md '"https://app.t3.codes/new?repo=xxczaki/dotfiles&prompt=\($prompt | @uri)"'
   ```
 
-  Start the prompt with "If this machine isn't a Mac, stop and tell me", because the link opens wherever I last used that repo. The new chat can't see this one, so include the goal, what's done, and what I approved. The limit is 8,000 characters. The link goes through T3's website, so leave out secrets and customer data.
+  Always keep `repo=xxczaki/dotfiles`, even for work in another repo. T3 Code opens the link on the machine where that repo was last active, and dotfiles is only a project on the Mac, so don't add it to T3 Code here. If the work is in another repo, have the prompt name it, say its checkout should be in `~/dev`, and ask to read its `CLAUDE.md` first. Still start the prompt with "If this machine isn't a Mac, stop and tell me". The new chat can't see this one, so include the goal, what's done, and what I approved. The limit is 8,000 characters. The link goes through T3's website, so leave out secrets and customer data.
 - **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
 - **Accounts:** GitHub, Google Cloud, and Chrome act as me. Chrome is my own browser on the Mac.
 EOF
