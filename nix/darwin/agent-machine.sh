@@ -136,8 +136,19 @@ edit_json ~/.claude/settings.json '
   .env.CLAUDE_CODE_ENABLE_CFC = "1"
   | .modelSettings["claude-opus-5-6"].autoCompactWindow = 600000
 '
-# Stops T3 Code from asking to compact idle threads.
-edit_json ~/.t3/userdata/settings.json '.idleCompaction = "off"'
+# Same as on the Mac: agents use Chrome instead of T3 Code's browser, can use
+# devices, and T3 Code doesn't ask to compact idle threads.
+edit_json ~/.t3/userdata/settings.json '
+  .enableAgentBrowserAccess = false
+  | .enableDeviceSupport = true
+  | .enableAgentDeviceAccess = true
+  | .deviceOnboardingCompleted = true
+  | .idleCompaction = "off"
+  | .providerInstances.claudeAgent.driver //= "claudeAgent"
+  | .providerInstances.claudeAgent.usageAccess = "allowed"
+  | .providerInstances.codex.driver //= "codex"
+  | .providerInstances.codex.usageAccess = "allowed"
+'
 
 # Signs `op` in with a token that only opens the Agents vault. The token stays
 # out of the environment, so other programs don't get it by default.
