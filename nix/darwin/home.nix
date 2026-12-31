@@ -100,7 +100,10 @@ in
 
     # Keep T3's preview tools out of agent sessions. Claude opts into Chrome
     # explicitly because T3 stops enabling it when browser access is off.
+    # Agents can drive simulators; the Device panel also needs its setup done.
     # Also stop T3 from asking to compact idle threads.
+    # The model picker lists only get a starting value, so new models can be
+    # hidden in the app without a rebuild bringing them back.
     t3-settings = ''
       f="$HOME/.t3/userdata/settings.json"
       mkdir -p "$(dirname "$f")" || exit 1
@@ -108,14 +111,61 @@ in
       tmp=$(mktemp "$f.XXXXXX") || exit 1
       jq -e '
         .enableAgentBrowserAccess = false
+        | .enableDeviceSupport = true
+        | .enableAgentDeviceAccess = true
+        | .deviceOnboardingCompleted = true
         | .idleCompaction = "off"
+        | .defaultRuntimeMode = "auto"
+        | .defaultThreadEnvMode = "worktree"
+        | .defaultAutoPull = true
+        | .storageCleanup.worktreeAfterDays = 7
         | .providerInstances.claudeAgent.driver //= "claudeAgent"
+        | .providerInstances.claudeAgent.usageAccess = "allowed"
         | .providerInstances.claudeAgent.config.launchArgs |= (
             (. // "")
             | if test("(^|\\s)--chrome(\\s|$)") then .
               elif . == "" then "--chrome"
               else . + " --chrome" end
           )
+        | .providerInstances.codex.driver //= "codex"
+        | .providerInstances.codex.enabled = true
+        | .providerInstances.codex.usageAccess = "allowed"
+        # Grok Build
+        | .providerInstances.cursor.driver //= "cursor"
+        | .providerInstances.cursor.enabled = true
+        | .providerInstances.cursor.usageAccess = "allowed"
+        | .favorites //= [{ provider: "claudeAgent", model: "claude-opus-5-6" }]
+        | .providerModelPreferences.claudeAgent //= {
+            hiddenModels: [
+              "claude-fable-5-1",
+              "claude-fable-5",
+              "claude-opus-5",
+              "claude-opus-4-8",
+              "claude-opus-4-7",
+              "claude-opus-4-6",
+              "claude-opus-4-5",
+              "claude-sonnet-5",
+              "claude-sonnet-4-6",
+              "claude-haiku-5-5",
+              "claude-haiku-4-5",
+              "claude-sonnet-5-5"
+            ],
+            modelOrder: []
+          }
+      ' "$f" > "$tmp" || { rm -f "$tmp"; exit 1; }
+      if cmp -s "$tmp" "$f"; then rm -f "$tmp"; else mv "$tmp" "$f"; fi
+    '';
+
+    # The desktop app's own settings. It writes every option to this file, so
+    # only list the ones that differ from T3's defaults.
+    t3-client-settings = ''
+      f="$HOME/.t3/userdata/client-settings.json"
+      mkdir -p "$(dirname "$f")" || exit 1
+      [ -e "$f" ] || printf '{}\n' > "$f"
+      tmp=$(mktemp "$f.XXXXXX") || exit 1
+      jq -e '
+        .pullRequestLinksOpenInApp = false
+        | .mathRenderingEnabled = true
       ' "$f" > "$tmp" || { rm -f "$tmp"; exit 1; }
       if cmp -s "$tmp" "$f"; then rm -f "$tmp"; else mv "$tmp" "$f"; fi
     '';
