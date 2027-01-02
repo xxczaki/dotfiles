@@ -27,7 +27,22 @@
     imagemagick
     jq
     kubernetes-helm
-    mise
+    # Temporary: nixpkgs builds mise with native-tls, which stops at TLS 1.2 on
+    # macOS. Sigstore requires 1.3, so tools verified with GitHub attestations
+    # (pnpm, uv) fail to install. Use rustls, like mise's own releases.
+    # Go back to plain `mise` once nixpkgs has 2026.12.2 or newer, which always
+    # uses rustls on macOS: https://github.com/jdx/mise/issues/16409
+    (mise.overrideAttrs {
+      cargoBuildNoDefaultFeatures = true;
+      cargoBuildFeatures = [
+        "rustls-native-roots"
+        # The rest of mise's default features
+        "self_update"
+        "vfox/vendored-lua"
+      ];
+      # The tests compile mise a second time.
+      doCheck = false;
+    })
     opentofu
     rustup
     uv
