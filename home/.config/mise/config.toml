@@ -1,7 +1,7 @@
 [tools]
 pnpm = "12.26.0"
 node = "lts"
-"npm:node-gyp" = "13.1.0"
+"npm:node-gyp" = "13.2.0"
 
 [settings]
 idiomatic_version_file = true
