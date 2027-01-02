@@ -27,6 +27,7 @@ curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise.asc
 curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg -o /etc/apt/keyrings/tailscale.gpg
 curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o /etc/apt/keyrings/google-cloud.asc
 curl -fsSL https://downloads.1password.com/linux/keys/1password.asc -o /etc/apt/keyrings/1password.asc
+curl -fsSL https://packages.doppler.com/public/cli/gpg.DE2A7741A397C129.key -o /etc/apt/keyrings/doppler.asc
 arch=$(dpkg --print-architecture)
 cat >/etc/apt/sources.list.d/agents.list <<EOF
 deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
@@ -34,6 +35,7 @@ deb [arch=$arch signed-by=/etc/apt/keyrings/mise.asc] https://mise.jdx.dev/deb s
 deb [arch=$arch signed-by=/etc/apt/keyrings/tailscale.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main
 deb [arch=$arch signed-by=/etc/apt/keyrings/google-cloud.asc] https://packages.cloud.google.com/apt cloud-sdk main
 deb [arch=$arch signed-by=/etc/apt/keyrings/1password.asc] https://downloads.1password.com/linux/debian/$arch stable main
+deb [arch=$arch signed-by=/etc/apt/keyrings/doppler.asc] https://packages.doppler.com/public/cli/deb/debian any-version main
 EOF
 apt-get update -qq
 apt-get install -y -qq \
@@ -41,7 +43,8 @@ apt-get install -y -qq \
   openssh-server netcat-openbsd nftables \
   docker-ce docker-ce-cli docker-ce-rootless-extras docker-compose-plugin \
   uidmap slirp4netns dbus-user-session mise tailscale \
-  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin 1password-cli >/dev/null
+  google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin 1password-cli \
+  doppler fish >/dev/null
 
 # Agents run as this user. It has no sudo, so it can't undo the firewall.
 id agent >/dev/null 2>&1 || useradd -m -s /bin/bash agent
@@ -172,6 +175,7 @@ Do as much as you can yourself. If part of a task needs the Mac, say so early, f
 
 - **Limits:** you have no `sudo` and can't reach the Mac's files, commands, clipboard, or SSH keys. That's on purpose, so don't look for a way around it.
 - **1Password:** `op` only opens the `Agents` vault, where you can read and write. Manage development secrets there yourself, and start apps with `op run --env-file=.env -- <command>`. Never print secret values.
+- **Doppler:** `doppler` is logged in as me and can open more than development secrets. Only read development configs, and don't change anything in Doppler.
 - **Secrets only I have:** ask for them once through the private secret card and save them in the `Agents` vault. Production secrets don't belong there.
 - **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Changes there need the Mac.
 - **Work that needs the Mac:** other 1Password vaults, root on the Pi, Mac apps, and Codex with Chrome. Changes to dotfiles don't, because you can open a PR from `~/dotfiles`. Write the prompt to a file and print the link with:
@@ -182,7 +186,7 @@ Do as much as you can yourself. If part of a task needs the Mac, say so early, f
 
   Start the prompt with "If this machine isn't a Mac, stop and tell me", because the link opens wherever I last used that repo. The new chat can't see this one, so include the goal, what's done, and what I approved. The limit is 8,000 characters. The link goes through T3's website, so leave out secrets and customer data.
 - **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
-- **Accounts:** GitHub, Google Cloud, and Chrome act as me. Chrome is my own browser on the Mac.
+- **Accounts:** GitHub, Google Cloud, Doppler, and Chrome act as me. Chrome is my own browser on the Mac.
 EOF
 
 dockerd-rootless-setuptool.sh install >/dev/null 2>&1
