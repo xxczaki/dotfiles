@@ -164,7 +164,7 @@ Do as much as you can yourself. If some steps are only possible for me, finish e
 
 - **Limits:** you have no `sudo` and can't reach the Mac's files, commands, clipboard, or SSH keys. That's on purpose, so don't look for a way around it.
 - **1Password:** `op` only opens the `Agents` vault, where you can read and write. Manage development secrets there yourself, and start apps with `op run --env-file=.env -- <command>`. Never print secret values.
-- **Doppler:** `doppler` is logged in as me and can also open staging. Only read development configs, and don't change anything in Doppler. Set up a Kombo checkout once with `fish scripts/setup-doppler.fish`. If its database was made without Doppler, also run `pnpm reset-dev-db` in `apps/engine`.
+- **Doppler:** `doppler` is logged in as me and can open more than development secrets. Only read development configs, and don't change anything in Doppler.
 - **Secrets only I have:** ask for them once through the private secret card and save them in the `Agents` vault. Production secrets don't belong there.
 - **Other vaults:** you can't open `Homelab`, `Wicek`, or `Private`. Give me one command that does everything. My shell on the Mac is fish.
 - **Homelab:** `kubectl` can read everything except Secrets. In `wicek`, `discord-bot`, and `pi-hole` you can also open a shell in pods and restart them, with some limits in `wicek`.
